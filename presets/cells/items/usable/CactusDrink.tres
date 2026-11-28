@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://btqmbqq2q7cm8" path="res://sources/cell/CellModifier.gd" id="3_3lt1g"]
 [ext_resource type="Script" uid="uid://bsjkeucmohr0d" path="res://sources/cell/ItemCell.gd" id="4_ckwuv"]
 [ext_resource type="Script" uid="uid://cantidotescr1" path="res://sources/cell/scripts/AntidoteScript.gd" id="5_antidote"]
+[ext_resource type="Material" uid="uid://8b555wawilqc" path="res://presets/palettes/shaders/equipment/material-cactus.tres" id="6_3lt1g"]
 
 [sub_resource type="Resource" id="Resource_y0bgm"]
 script = ExtResource("2_8o32r")
@@ -17,6 +18,7 @@ _modifiers = Array[ExtResource("2_8o32r")]([SubResource("Resource_y0bgm")])
 
 [resource]
 script = ExtResource("4_ckwuv")
+shader = ExtResource("6_3lt1g")
 buyPrice = 55
 sellPrice = 6
 id = 3877745440

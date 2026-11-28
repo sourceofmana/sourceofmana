@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemCell" format=3 uid="uid://im5d7poeo3xg"]
+
+[ext_resource type="Texture2D" uid="uid://b7ytmnjmupsg6" path="res://data/graphics/items/common/scorpionstinger.png" id="1_dor97"]
+[ext_resource type="Script" uid="uid://bsjkeucmohr0d" path="res://sources/cell/ItemCell.gd" id="2_pfbtz"]
+[ext_resource type="Material" uid="uid://cqxvhb3g8m6yj" path="res://presets/palettes/shaders/monsters/mob-scorpion-sand.tres" id="3_0osjc"]
+
+[resource]
+script = ExtResource("2_pfbtz")
+shader = ExtResource("3_0osjc")
+buyPrice = 30
+sellPrice = 3
+id = 1610283150
+name = "Scorpion Stinger"
+description = "The barbed tip of a scorpion's tail, still heavy with venom."
+icon = ExtResource("1_dor97")
+weight = 8.0
+stackable = true

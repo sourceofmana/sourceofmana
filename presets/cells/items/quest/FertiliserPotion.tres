@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemCell" format=3 uid="uid://ix4n3hs8vuce"]
+
+[ext_resource type="Texture2D" uid="uid://bvhkmy3lllvky" path="res://data/graphics/items/quest/potion.png" id="1_mwlrm"]
+[ext_resource type="Script" uid="uid://bsjkeucmohr0d" path="res://sources/cell/ItemCell.gd" id="2_bu4b8"]
+[ext_resource type="Material" uid="uid://ytp7gv8myrab" path="res://presets/palettes/shaders/equipment/material-eggplant.tres" id="3_3hoym"]
+
+[resource]
+script = ExtResource("2_bu4b8")
+slot = 11
+shader = ExtResource("3_3hoym")
+id = 1132700727
+name = "Fertiliser Potion"
+description = "A Mana-infused potion, prepared for Anwar's fertiliser mix."
+icon = ExtResource("1_mwlrm")
+weight = 5.0
+stackable = true

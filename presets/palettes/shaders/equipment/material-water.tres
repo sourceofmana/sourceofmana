@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://lux78lxrhtxm"]
+
+[ext_resource type="Shader" uid="uid://dyp1cvcwr410j" path="res://sources/shaders/ColorPalette.gdshader" id="1_vo60j"]
+
+[resource]
+shader = ExtResource("1_vo60j")
+shader_parameter/palette_size = 5
+shader_parameter/palette_in = PackedColorArray(0.235294, 0.235294, 0.235294, 1, 0.407843, 0.407843, 0.407843, 1, 0.568627, 0.568627, 0.568627, 1, 0.713726, 0.713726, 0.713726, 1, 0.87451, 0.87451, 0.87451, 1)
+shader_parameter/palette_out = PackedColorArray(0.192157, 0.235294, 0.333333, 1, 0.368627, 0.52549, 0.858824, 1, 0.509804, 0.666667, 1, 1, 0.65098, 0.807843, 1, 1, 0.792157, 0.94902, 1, 1)

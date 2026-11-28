@@ -120,11 +120,23 @@ func OnMainChoice():
 			else:
 				Choice("About those ingredients...", OnPotionQuestReminder)
 
-	Choice("What is Kaore?", OnExplainKaore)
-	Choice("Who are you?", OnExplainSelf)
+	var pesticideQuestState : int = GetQuest(ProgressCommons.Quest.ANWAR_PESTICIDE)
+	if pesticideQuestState == ProgressCommons.ANWAR_PESTICIDE.SENT_TO_ELANORE:
+		Choice("Anwar sent me about his cactus.", OnExplainFertiliserPotion)
+	elif pesticideQuestState == ProgressCommons.ANWAR_PESTICIDE.ELANORE_EXPLAINED:
+		Choice("Could you make a Fertiliser Potion?", OnMakeFertiliserPotion)
+
+	Choice("I'd like to ask you something.", OnAskChoice)
 
 	if GetQuest(ProgressCommons.Quest.TUTORIAL) == ProgressCommons.CompletedProgress:
 		Choice("Thank you again but I have to leave", Farewell)
+
+# Questions
+func OnAskChoice():
+	Mes("What would you like to know?")
+	Choice("What is Kaore?", OnExplainKaore)
+	Choice("Who are you?", OnExplainSelf)
+	Choice("Never mind.", OnMainChoice)
 
 # Help with potions
 func OnHelpWithPotions():
@@ -180,6 +192,29 @@ func OnPotionBrewed(result : ActorInventory.ExchangeResult):
 func OnPotionBrewedChoice():
 	Choice("I have something else to ask.", OnMainChoice)
 	Choice("Goodbye.", Farewell)
+
+# Anwar's fertiliser potion
+func OnExplainFertiliserPotion():
+	Mes("Ah, yes. I've been thinking about the farmers' recent problems. I think I have something that can help.")
+	Mes("The insect legs he gathers can serve as a base. I will infuse them with Mana to make a Fertiliser Potion that should ward off the Kaore.")
+	Mes("Bring me six Bug Legs, one Water and one Pitaya any time and I will have one ready for his field.")
+	SetQuest(ProgressCommons.Quest.ANWAR_PESTICIDE, ProgressCommons.ANWAR_PESTICIDE.ELANORE_EXPLAINED)
+	Action(OnMainChoice)
+
+func OnMakeFertiliserPotion():
+	var removeItems : Array = [[DB.GetCellHash("Bug Leg"), 6], DB.GetCellHash("Water Bottle"), DB.GetCellHash("Pitaya")]
+	ExchangeItems(removeItems, [DB.GetCellHash("Fertiliser Potion")], OnFertiliserPotionMade)
+
+func OnFertiliserPotionMade(result : ActorInventory.ExchangeResult):
+	match result:
+		ActorInventory.ExchangeResult.OK:
+			SetQuest(ProgressCommons.Quest.ANWAR_PESTICIDE, ProgressCommons.ANWAR_PESTICIDE.POTION_BREWED)
+			Mes("There you go. One Fertiliser Potion.")
+		ActorInventory.ExchangeResult.MISSING_ITEMS:
+			Mes("Six Bug Legs, one Water and one Pitaya, and I will have a Fertiliser Potion ready for you.")
+		ActorInventory.ExchangeResult.NO_SPACE:
+			Mes("Your bags are full, make some room first.")
+	Action(OnMainChoice)
 
 # What is Kaore
 func OnExplainKaore():

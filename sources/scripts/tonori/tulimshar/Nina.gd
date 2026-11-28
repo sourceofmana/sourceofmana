@@ -206,7 +206,7 @@ func OnTouchMenhir():
 	Narrate("A strange sensasion passes through you. Like flowing water, but not wet. The stone briefly pulsates with a faint blue light.")
 	Action(SaveRespawnSoulMenhir)
 	Mes("Good. You are connected now.")
-	Mes("If you ever find another Soul Menhir, touch it. You will become attuned to the last on you have touched.")
+	Mes("If you ever find another Soul Menhir, touch it. You will become attuned to the last one you have touched.")
 	Mes("Now, you should make your way to the Manayir. We cannot wait around with a Kano in our hands.")
 	OnPlayerChoice()
 

@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="EntityData" format=3 uid="uid://8pv4wiompeeb"]
+
+[ext_resource type="Script" uid="uid://bsjkeucmohr0d" path="res://sources/cell/ItemCell.gd" id="1_57qx7"]
+[ext_resource type="Texture2D" uid="uid://cq6q7fskt6xvb" path="res://data/graphics/sprites/npcs/anwar.png" id="2_kdeof"]
+[ext_resource type="Script" uid="uid://mtjk83jdl176" path="res://sources/db/instance/EntityData.gd" id="2_ye5w6"]
+[ext_resource type="Resource" uid="uid://2kdlrccxo1mp" path="res://presets/entities/StaticNPC.tres" id="3_oluxo"]
+[ext_resource type="Texture2D" uid="uid://b1lrvhhyouqdc" path="res://data/graphics/sprites/equipment/chest/tanktop-male.png" id="4_qzxvd"]
+[ext_resource type="Texture2D" uid="uid://cgv3lsjs6yi3l" path="res://data/graphics/sprites/equipment/chest/tanktop-female.png" id="5_y5p87"]
+[ext_resource type="Material" uid="uid://b5kv1a234qt5d" path="res://presets/palettes/shaders/equipment/cloth-olive.tres" id="6_dhodz"]
+[ext_resource type="Resource" uid="uid://c848176yw5pfc" path="res://presets/cells/items/legs/Trousers.tres" id="7_we6hh"]
+[ext_resource type="Script" uid="uid://l20aaqylleqo" path="res://sources/cell/SkillCell.gd" id="8_kdeof"]
+[ext_resource type="Resource" uid="uid://csskh68is28g8" path="res://presets/cells/items/feet/DaimBoots.tres" id="8_vk1hj"]
+
+[sub_resource type="Resource" id="Resource_doc9i"]
+script = ExtResource("1_57qx7")
+slot = 0
+textures = Array[Texture2D]([ExtResource("4_qzxvd"), ExtResource("5_y5p87"), ExtResource("4_qzxvd")])
+shader = ExtResource("6_dhodz")
+customfield = "Olive"
+name = "Tank Top"
+
+[resource]
+script = ExtResource("2_ye5w6")
+_parent = ExtResource("3_oluxo")
+_id = 215323070
+_name = "Anwar"
+_stats = {
+"gender": "Male",
+"haircolor": "Off Black",
+"hairstyle": "Tapered Nape",
+"race": "Human",
+"skintone": "Tanned"
+}
+_equipment = Array[ExtResource("1_57qx7")]([SubResource("Resource_doc9i"), ExtResource("7_we6hh"), ExtResource("8_vk1hj"), null, null, null, null, null])
+_customTexture = ExtResource("2_kdeof")
+_customMaterial = ExtResource("6_dhodz")
