@@ -26,8 +26,13 @@ func AddPlayerChat(channelName : String, callerName : String, text : String, age
 	if channelIdx == GUICommons.ChatChannel.UNKNOWN:
 		return
 
-	AddLine(channelIdx, callerName, UICommons.PlayerNameToColor(callerName))
-	AddLine(channelIdx, ": " + text + "\n", UICommons.LightTextColor)
+	var action : String = GUICommons.ParseChatAction(text)
+	var nameColor : Color = UICommons.PlayerNameToColor(callerName)
+	if action.is_empty():
+		AddLine(channelIdx, callerName, nameColor)
+		AddLine(channelIdx, ": " + text + "\n", UICommons.LightTextColor)
+	else:
+		AddLine(channelIdx, callerName + " " + action + "\n", nameColor)
 
 	if channelIdx == GUICommons.ChatChannel.LOCAL:
 		var entity : Entity = Entities.Get(agentRID) if agentRID > 0 else Entities.GetNamed(callerName)
@@ -88,6 +93,12 @@ func GetChannelName(channelIdx : int) -> String:
 			return channelName
 	return "0"
 
+func GetCurrentChannelName() -> String:
+	var channelIdx : int = tabContainer.get_current_tab()
+	if channelIdx < GUICommons.ChatChannel.DEFAULT_CHANNEL_COUNT:
+		return str(channelIdx)
+	return GetChannelName(channelIdx)
+
 #
 func isNewLineEnabled() -> bool:
 	return lineEdit.is_visible() and lineEdit.has_focus() if lineEdit else false
@@ -109,19 +120,18 @@ func OnNewTextSubmitted(newText : String):
 				if newText[0] == "/":
 					var command : String = newText.trim_prefix("/")
 					var commandStripped : String = command.strip_edges().to_lower()
-					match commandStripped:
-						"clear":
-							ClearCurrentTab()
-						_:
-							Network.TriggerCommand(command)
-				else:
-					var channelIdx : int = tabContainer.get_current_tab()
-					var channelName : String = ""
-					if channelIdx < GUICommons.ChatChannel.DEFAULT_CHANNEL_COUNT:
-						channelName = str(channelIdx)
+					if commandStripped == "me" or commandStripped.begins_with("me "):
+						var action : String = command.strip_edges().substr(2).strip_edges()
+						if not action.is_empty():
+							Network.TriggerChat(GetCurrentChannelName(), GUICommons.FormatChatAction(action))
 					else:
-						channelName = GetChannelName(channelIdx)
-					Network.TriggerChat(channelName, newText)
+						match commandStripped:
+							"clear":
+								ClearCurrentTab()
+							_:
+								Network.TriggerCommand(command)
+				else:
+					Network.TriggerChat(GetCurrentChannelName(), newText)
 		SetNewLineEnabled(false)
 
 #

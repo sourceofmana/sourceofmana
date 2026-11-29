@@ -82,5 +82,6 @@ func SendToDiscord(playerName : String, messageText : String):
 	if not isBotReady:
 		return
 
-	var formattedText : String = "**%s**: %s" % [playerName, messageText]
+	var separator : String = ":" if GUICommons.ParseChatAction(messageText).is_empty() else ""
+	var formattedText : String = "**%s**%s %s" % [playerName, separator, messageText]
 	bot.send(channelID, formattedText)
