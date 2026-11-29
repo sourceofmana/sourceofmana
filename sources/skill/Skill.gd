@@ -151,6 +151,8 @@ static func Damaged(agent : BaseAgent, target : BaseAgent, skill : SkillCell, rn
 	agent.EnterCombat()
 	target.EnterCombat()
 	target.stat.SetHealth(-info.value)
+	if info.type != ActorCommons.Alteration.DODGE and agent.stat.strength > target.stat.strength:
+		target.Stagger()
 	target.agent_damaged.emit(target, info.value)
 	Network.NotifyNeighbours(agent, "TargetAlteration", [agent.get_rid().get_id(), target.get_rid().get_id(), info.value, info.type, skill.id, true], true, true)
 

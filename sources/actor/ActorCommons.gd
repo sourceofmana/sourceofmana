@@ -480,6 +480,7 @@ const MismatchPathSquaredThreshold : float	= 32 * 32
 const MaxDisplacementSquareLength : float	= 64 * 64
 const InputApproximationUnit : int			= 16
 const MinVelocityThreshold : float			= 5
+const StaggerDurationMs : int				= 200
 static var InputApproximationDelta : float	= 360.0 / InputApproximationUnit
 
 # Camera

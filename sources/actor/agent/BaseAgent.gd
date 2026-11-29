@@ -30,6 +30,7 @@ var requireUpdate : bool				= false
 
 var staminaRegenBlockedUntil : int		= 0
 var lastCombatTick : int				= -ActorCommons.StaminaCombatDurationMs
+var staggeredUntil : int				= 0
 
 #
 func SwitchInputMode(clearCurrentInput : bool):
@@ -239,6 +240,12 @@ func EnterCombat():
 func IsInCombat() -> bool:
 	return Time.get_ticks_msec() - lastCombatTick < ActorCommons.StaminaCombatDurationMs
 
+func Stagger():
+	staggeredUntil = Time.get_ticks_msec() + ActorCommons.StaggerDurationMs
+
+func IsStaggered() -> bool:
+	return Time.get_ticks_msec() < staggeredUntil
+
 func NotifyDrain(damage : int):
 	var agentRID : int = get_rid().get_id()
 	var skillID : int = stat.buffs.GetSkillID(CellCommons.Modifier.RegenHealth)
@@ -330,6 +337,10 @@ func NotifyPosition():
 		Network.NotifyNeighbours(self, "UpdateEntity", [get_rid().get_id(), velocity, position, NetworkCommons.FrameID()], true, true)
 
 func _velocity_computed(safeVelocity : Vector2i):
+	var isStaggered : bool = IsStaggered()
+	if isStaggered:
+		safeVelocity = Vector2i.ZERO
+
 	if stat.health <= 0:
 		SetState(ActorCommons.State.DEATH)
 	elif SkillCommons.IsStaticCasting(self):
@@ -348,7 +359,7 @@ func _velocity_computed(safeVelocity : Vector2i):
 	var wasZero : bool = velocity.is_zero_approx()
 	var isZero : bool = safeVelocity == Vector2i.ZERO
 	if wasZero and isZero:
-		if self is AIAgent:
+		if self is AIAgent and not isStaggered:
 			set_physics_process(false)
 		return
 
