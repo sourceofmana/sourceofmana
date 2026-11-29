@@ -148,11 +148,14 @@ func RefreshModifiers(count : int = 0):
 		return
 	var totals : Dictionary = GetEquipmentModifierTotals()
 	var textColor : String = "#" + UICommons.TextColor.to_html(false)
-	var bbcode : String = "[table=2]"
+	var cells : String = ""
 	for effect in totals:
-		bbcode += "[cell][color=%s]%s[/color][/cell][cell][right]%s[/right][/cell]" % [textColor, CellCommons.GetModifierDisplayName(effect), MakeModifierBBCode(effect, totals[effect])]
-	bbcode += "[/table]"
-	modifiersText.text = bbcode
+		cells += "[cell][color=%s]%s[/color][/cell][cell][right]%s[/right][/cell]" % [textColor, CellCommons.GetModifierDisplayName(effect), MakeModifierBBCode(effect, totals[effect])]
+	modifiersText.clear()
+	modifiersText.push_table(2)
+	modifiersText.set_table_column_expand(0, true, 1, false)
+	modifiersText.append_text(cells)
+	modifiersText.pop()
 	RefreshCapacity(count)
 
 func RefreshCapacity(_count : int = 0):

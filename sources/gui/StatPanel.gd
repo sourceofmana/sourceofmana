@@ -229,7 +229,6 @@ func RefreshEntityStats():
 		pass
 
 	var liveCurrent : BaseStats = Launcher.Player.stat.current
-	var liveMorph : BaseStats = Launcher.Player.stat.morphStat
 
 	lAtk.set_text(GetStatBBCode(str(panelStats.current.attack), CellCommons.GetModifierDiffBBCode(CellCommons.Modifier.Attack, panelStats.current.attack - liveCurrent.attack)))
 	lDef.set_text(GetStatBBCode(str(panelStats.current.defense), CellCommons.GetModifierDiffBBCode(CellCommons.Modifier.Defense, panelStats.current.defense - liveCurrent.defense)))
@@ -242,18 +241,15 @@ func RefreshEntityStats():
 	lDodgeRate.set_text(GetStatBBCode("%.2f%%" % (panelStats.current.dodgeRate * 100.0), CellCommons.GetModifierDiffBBCode(CellCommons.Modifier.DodgeRate, panelStats.current.dodgeRate - liveCurrent.dodgeRate)))
 	lAccuracy.set_text(GetStatBBCode("%.2f%%" % (panelStats.current.accuracy * 100.0), CellCommons.GetModifierDiffBBCode(CellCommons.Modifier.Accuracy, panelStats.current.accuracy - liveCurrent.accuracy)))
 
-	var newWalkPercent : float = GetPercent(panelStats.current.walkSpeed, panelStats.morphStat.walkSpeed)
-	var liveWalkPercent : float = GetPercent(liveCurrent.walkSpeed, liveMorph.walkSpeed)
-	lWalkSpeed.set_text(GetStatBBCode("%.2f%%" % newWalkPercent, CellCommons.GetPercentDiffBBCode(newWalkPercent - liveWalkPercent)))
+	var walkSpeed : int = int(panelStats.current.walkSpeed)
+	var walkSpeedDiff : int = walkSpeed - int(liveCurrent.walkSpeed)
+	lWalkSpeed.set_text(GetStatBBCode(CellCommons.FormatWalkSpeed(walkSpeed), CellCommons.GetModifierDiffBBCode(CellCommons.Modifier.WalkSpeed, walkSpeedDiff, "%+d" % walkSpeedDiff)))
 	lStaminaRegen.set_text(GetStatBBCode("%d/s" % panelStats.current.regenStamina, CellCommons.GetModifierDiffBBCode(CellCommons.Modifier.RegenStamina, panelStats.current.regenStamina - liveCurrent.regenStamina)))
 
 #
 func GetStatBBCode(valueText : String, diffBBCode : String) -> String:
 	var baseColor : String = "#" + UICommons.LightTextColor.to_html(false)
 	return "[right][color=%s]%s[/color]%s[/right]" % [baseColor, valueText, diffBBCode]
-
-func GetPercent(current : float, base : float) -> float:
-	return current / base * 100.0 if base > 0 else 100.0
 
 #
 func Connect():

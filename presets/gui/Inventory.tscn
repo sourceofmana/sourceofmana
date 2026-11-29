@@ -23,10 +23,10 @@ gradient = SubResource("Gradient_dark")
 
 [node name="Panel" type="PanelContainer" unique_id=932213900]
 show_behind_parent = true
-custom_minimum_size = Vector2(345, 224)
+custom_minimum_size = Vector2(401, 224)
 offset_left = 5.0
 offset_top = 5.0
-offset_right = 504.0
+offset_right = 560.0
 offset_bottom = 311.0
 grow_horizontal = 2
 grow_vertical = 2
@@ -202,7 +202,7 @@ text = "Confirm"
 layout_mode = 2
 
 [node name="InfoScroll" type="ScrollContainer" parent="Layout/Margin/HBoxContainer" unique_id=-1294967292]
-custom_minimum_size = Vector2(150, 0)
+custom_minimum_size = Vector2(206, 0)
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
@@ -212,8 +212,8 @@ layout_mode = 2
 size_flags_horizontal = 3
 
 [node name="Equipment" type="Label" parent="Layout/Margin/HBoxContainer/InfoScroll/InfoBox" unique_id=1670075000]
-theme_type_variation = &"ValueLabel"
 layout_mode = 2
+theme_type_variation = &"ValueLabel"
 text = "Equipment"
 
 [node name="EquipmentGrid" type="GridContainer" parent="Layout/Margin/HBoxContainer/InfoScroll/InfoBox" unique_id=395032573]
@@ -266,8 +266,8 @@ defaultIcon = ExtResource("14_c43pa")
 layout_mode = 2
 
 [node name="ModifiersLabel" type="Label" parent="Layout/Margin/HBoxContainer/InfoScroll/InfoBox" unique_id=-1294967294]
-theme_type_variation = &"ValueLabel"
 layout_mode = 2
+theme_type_variation = &"ValueLabel"
 text = "Modifiers"
 
 [node name="ModifiersText" type="RichTextLabel" parent="Layout/Margin/HBoxContainer/InfoScroll/InfoBox" unique_id=-1294967291]
@@ -279,8 +279,8 @@ fit_content = true
 layout_mode = 2
 
 [node name="CapacityLabel" type="Label" parent="Layout/Margin/HBoxContainer/InfoScroll/InfoBox" unique_id=-1294967289]
-theme_type_variation = &"ValueLabel"
 layout_mode = 2
+theme_type_variation = &"ValueLabel"
 text = "Capacity"
 
 [node name="WeightBox" type="HBoxContainer" parent="Layout/Margin/HBoxContainer/InfoScroll/InfoBox" unique_id=-1294967288]

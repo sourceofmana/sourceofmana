@@ -101,20 +101,16 @@ static func GetModifierColor(effect : Modifier, value : Variant) -> Color:
 		return UICommons.ModifierNegativeColor
 	return UICommons.LightTextColor
 
-static func GetModifierDiffBBCode(effect : Modifier, diff : Variant) -> String:
+static func GetModifierDiffBBCode(effect : Modifier, diff : Variant, customDiffText : String = "") -> String:
 	if float(diff) == 0.0:
 		return ""
 	var diffColor : String = "#" + GetModifierColor(effect, diff).to_html(false)
 	var arrow : String = "↑" if float(diff) > 0.0 else "↓"
-	return " [color=%s](%s %s)[/color]" % [diffColor, FormatModifierValue(effect, diff), arrow]
+	var diffText : String = customDiffText if not customDiffText.is_empty() else FormatModifierValue(effect, diff)
+	return " [color=%s](%s %s)[/color]" % [diffColor, diffText, arrow]
 
-static func GetPercentDiffBBCode(diffPercent : float, inverse : bool = false) -> String:
-	if diffPercent == 0.0:
-		return ""
-	var isGood : bool = diffPercent < 0.0 if inverse else diffPercent > 0.0
-	var diffColor : String = "#" + (UICommons.ModifierPositiveColor.to_html(false) if isGood else UICommons.ModifierNegativeColor.to_html(false))
-	var arrow : String = "↑" if diffPercent > 0.0 else "↓"
-	return " [color=%s](%s%.2f%% %s)[/color]" % [diffColor, ("+" if diffPercent > 0.0 else ""), diffPercent, arrow]
+static func FormatWalkSpeed(speed : int) -> String:
+	return "%d px/s" % speed
 
 static func FormatModifierValue(effect : Modifier, value : Variant) -> String:
 	match effect:
@@ -127,6 +123,9 @@ static func FormatModifierValue(effect : Modifier, value : Variant) -> String:
 		Modifier.StaminaRecovery:
 			var intVal : int = int(value)
 			return ("+" if intVal >= 0 else "") + str(intVal) + "%"
+		Modifier.WalkSpeed:
+			var intVal : int = int(value)
+			return ("+" if intVal >= 0 else "") + FormatWalkSpeed(intVal)
 		_:
 			var intVal : int = int(value)
 			return ("+" if intVal >= 0 else "") + str(intVal)
