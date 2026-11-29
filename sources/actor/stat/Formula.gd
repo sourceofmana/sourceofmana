@@ -98,6 +98,15 @@ static func GetStaminaRecoveryBonus(stat : ActorStats) -> float:
 static func GetCooldownAttackDelay(stat : ActorStats) -> float:
 	return maxf(0.001, stat.morphStat.cooldownAttackDelay - stat.endurance * coefDelayPerAttribute - stat.level * coefDelayPerLevel) + stat.modifiers.Get(CellCommons.Modifier.CooldownDelay, true)
 
+static func GetBaseWalkSpeed(stat : ActorStats) -> float:
+	return stat.morphStat.walkSpeed + Fifth(stat.endurance) + stat.modifiers.Get(CellCommons.Modifier.WalkSpeed, true)
+
+static func GetWalkSpeed(stat : ActorStats) -> float:
+	var walkSpeed : float = GetBaseWalkSpeed(stat)
+	if stat.isRunning:
+		walkSpeed += runningSpeedIncrease
+	return walkSpeed
+
 # Vitality related stats
 static func GetMaxHealth(stat : ActorStats) -> int:
 	var levelHealth : float = stat.morphStat.maxHealth + stat.level * coefHealthPerLevel + stat.level * stat.level * coefHealthPerLevelSquared
@@ -131,15 +140,6 @@ static func GetAttackRange(stat : ActorStats) -> int:
 	return stat.morphStat.attackRange + FFifth(stat.agility) + stat.modifiers.Get(CellCommons.Modifier.AttackRange, true)
 
 # Strength related stats
-static func GetBaseWalkSpeed(stat : ActorStats) -> float:
-	return stat.morphStat.walkSpeed + Fifth(stat.strength) + stat.modifiers.Get(CellCommons.Modifier.WalkSpeed, true)
-
-static func GetWalkSpeed(stat : ActorStats) -> float:
-	var walkSpeed : float = GetBaseWalkSpeed(stat)
-	if stat.isRunning:
-		walkSpeed += runningSpeedIncrease
-	return walkSpeed
-
 static func GetWeightCapacity(stat : ActorStats) -> float:
 	return snappedf(stat.morphStat.weightCapacity + Half(stat.strength) + Fifth(stat.level), weightSnap) + stat.modifiers.Get(CellCommons.Modifier.WeightCapacity, true)
 
