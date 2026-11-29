@@ -104,11 +104,22 @@ func OnJobExplanation():
 
 # Main choice loop
 func OnMainChoice():
-	if GetQuest(ProgressCommons.Quest.MINE_EXPLORATION) == ProgressCommons.MINE_EXPLORATION.STARTED:
+	var isExplorationStarted : bool = GetQuest(ProgressCommons.Quest.MINE_EXPLORATION) == ProgressCommons.MINE_EXPLORATION.STARTED
+	if isExplorationStarted:
 		Choice("What should I do again?", OnJobExplanation)
 	Choice("What can you tell me about the Red Queen?", OnRedQueen)
 	Choice("What happens if I'm in danger?", OnStrangerDanger)
+	if not isExplorationStarted:
+		Choice("What happens if I'm lost?", OnMinimap)
 	Choice("Alright, let's get moving.", Farewell)
+
+# Map
+func OnMinimap():
+	Mes("Your map is your friend, do not hesitate to use it to know where you have to go.")
+	HighlightUI(UICommons.UITarget.MINIMAP)
+	Narrate("You can pinpoint any location on the map to move toward it in case you are lost.")
+	HighlightUI(UICommons.UITarget.NONE)
+	OnMainChoice()
 
 # Attack and flee
 func OnStrangerDanger():

@@ -417,6 +417,12 @@ func AddGP(value : int):
 	if not IsPlayer() or value <= 0: return
 	Action(NpcCommons.AddGP.bind(own, value))
 
+# Attributes
+func ResetAttributes(cost : int = 0):
+	assert(IsPlayer(), "ResetAttributes() requires a player agent")
+	if not IsPlayer(): return
+	Action(NpcCommons.ResetAttributes.bind(own, cost))
+
 # Interaction logic
 func ToggleWindow(toggle : bool):
 	if windowToggled != toggle:

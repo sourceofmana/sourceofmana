@@ -131,14 +131,17 @@ func Init(actorNode : Actor, data : EntityData):
 		stamina = current.maxStamina
 	RefreshVitalStats()
 
+func ResetAttributes():
+	strength = 0
+	vitality = 0
+	agility = 0
+	endurance = 0
+	concentration = 0
+	RefreshAttributes()
+
 func ResetAttributesIfOverBudget():
 	if Formula.GetAssignedAttributePoints(self) > Formula.GetMaxAttributePoints(level):
-		strength = 0
-		vitality = 0
-		agility = 0
-		endurance = 0
-		concentration = 0
-		RefreshAttributes()
+		ResetAttributes()
 
 func Morph(data : EntityData):
 	currentShape = data._id

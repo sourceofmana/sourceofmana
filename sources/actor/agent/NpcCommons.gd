@@ -240,3 +240,8 @@ static func AddExp(caller : BaseAgent, value : int):
 static func AddGP(caller : BaseAgent, value : int):
 	if caller is PlayerAgent and caller.stat and value > 0:
 		caller.stat.AddGP(value)
+
+# Attributes
+static func ResetAttributes(caller : BaseAgent, cost : int):
+	if caller is PlayerAgent and caller.stat and (cost <= 0 or caller.stat.SpendGP(cost)):
+		caller.stat.ResetAttributes()
