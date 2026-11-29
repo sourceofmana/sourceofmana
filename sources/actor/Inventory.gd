@@ -250,6 +250,16 @@ func RemoveItem(cell : ItemCell, count : int, itemIndex : int) -> bool:
 		return true
 	return false
 
+func PurgeItem(itemID : int):
+	for itemIdx in range(items.size() - 1, -1, -1):
+		var item : Item = items[itemIdx]
+		if item.cellID == itemID:
+			var cell : ItemCell = DB.GetItem(item.cellID, item.cellCustomfield)
+			if cell:
+				if IsItemEquipped(item):
+					UnequipItem(cell)
+				RemoveItem(cell, item.count, itemIdx)
+
 # Exchange
 static func GetExchangeCounts(entries : Array, counts : Dictionary[ItemCell, int]) -> bool:
 	for entry in entries:

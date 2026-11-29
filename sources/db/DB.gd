@@ -110,7 +110,7 @@ static func GetCellHash(cellname : StringName) -> int:
 #
 static func GetItem(cellHash : int, customfield : String = "") -> ItemCell:
 	var cell : ItemCell = ItemsDB.get(cellHash, null)
-	assert(cell != null, "Could not find the identifier %s in ItemsDB" % [cellHash])
+	assert(cell != null, "Could not find the identifier %s in ItemsDB, if this item was deleted, remove it from the database with the command: purgeitem %s" % [cellHash, cellHash])
 	if cell and customfield != cell.customfield:
 		var customCell = cell.duplicate()
 		customCell.customfield = customfield

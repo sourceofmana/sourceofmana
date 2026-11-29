@@ -27,6 +27,7 @@ func RegisterCommands():
 	CommandManager.Register("quest", CommandQuest, ActorCommons.Permission.ADMIN, "quest <name> <state>" )
 	CommandManager.Register("bestiary", CommandBestiary, ActorCommons.Permission.ADMIN, "bestiary <name> <state>" )
 	CommandManager.Register("item", CommandItem, ActorCommons.Permission.GM, "item <name> <count> <custom>" )
+	CommandManager.Register("purgeitem", CommandPurgeItem, ActorCommons.Permission.ADMIN, "purgeitem <name or id>" )
 	CommandManager.Register("skill", CommandSkill, ActorCommons.Permission.GM, "skill <name> <level>" )
 	CommandManager.Register("killall", CommandKillAll, ActorCommons.Permission.ADMIN, "killall <filter>" )
 	CommandManager.Register("kill", CommandKill, ActorCommons.Permission.MODERATOR, "kill <nick>" )
@@ -72,6 +73,7 @@ static func UnregisterCommands():
 	CommandManager.Unregister("quest")
 	CommandManager.Unregister("bestiary")
 	CommandManager.Unregister("item")
+	CommandManager.Unregister("purgeitem")
 	CommandManager.Unregister("skill")
 	CommandManager.Unregister("killall")
 	CommandManager.Unregister("kill")
@@ -93,12 +95,8 @@ static func UnregisterCommands():
 	CommandManager.Unregister("deploy")
 
 # Spawn 'x' times a specific monster near the calling player
-func CommandSpawn(caller : PlayerAgent, entityName : String, countStr : String = "1") -> bool:
-	if not caller:
-		return false
-
-	var count : int = countStr.to_int()
-	if count <= 0:
+func CommandSpawn(caller : PlayerAgent, entityName : String, count : int = 1) -> bool:
+	if not caller or count <= 0:
 		return false
 
 	var entityID : int = entityName.hash()
@@ -110,14 +108,14 @@ func CommandSpawn(caller : PlayerAgent, entityName : String, countStr : String =
 	return not spawnedAgents.is_empty()
 
 # Warp the current player to a specific map
-func CommandWarp(caller : PlayerAgent, mapName : String, positionXStr : String = "0", positionYStr : String = "0") -> bool:
+func CommandWarp(caller : PlayerAgent, mapName : String, posX : int = 0, posY : int = 0) -> bool:
 	if not caller:
 		return false
 
 	var mapID : int = mapName.hash()
 	var map : WorldMap = Launcher.World.GetMap(mapID)
 	if map:
-		var mapPos : Vector2i = Vector2i(positionXStr.to_int(), positionYStr.to_int())
+		var mapPos : Vector2i = Vector2i(posX, posY)
 		if mapPos == Vector2i.ZERO:
 			var inst : WorldInstance = map.instances.get(0, null)
 			if inst:
@@ -369,41 +367,56 @@ func CommandDeploy(caller : PlayerAgent) -> bool:
 	return Launcher.World.deploy.Request(caller)
 
 # Progress
-func CommandQuest(caller : PlayerAgent, questName : String, stateStr : String) -> bool:
+func CommandQuest(caller : PlayerAgent, questName : String, state : int) -> bool:
 	if not caller or not caller.progress or not DB.HasCellHash(questName):
 		return false
 
 	var questID : int = DB.GetCellHash(questName)
-	var state : int = stateStr.to_int()
 	NpcCommons.SetQuest(caller, questID, state)
 	return true
 
-func CommandBestiary(caller : PlayerAgent, monsterName : String, countStr : String) -> bool:
+func CommandBestiary(caller : PlayerAgent, monsterName : String, count : int) -> bool:
 	if not caller or not caller.progress:
 		return false
 
 	var monsterID : int = monsterName.hash()
-	var count : int = countStr.to_int()
 	if monsterID in DB.EntitiesDB:
 		NpcCommons.AddBestiary(caller, monsterID, count)
 		return true
 	return false
 
 # Inventory
-func CommandItem(caller : PlayerAgent, itemName : String, countStr : String = "1", customField : String = "") -> bool:
+func CommandItem(caller : PlayerAgent, itemName : String, count : int = 1, customField : String = "") -> bool:
 	if not caller or not caller.progress or not DB.HasCellHash(itemName):
 		return false
 
 	var itemID : int = itemName.hash()
-	var count : int = countStr.to_int()
 	if count > 0:
 		return NpcCommons.AddItem(caller, itemID, count, customField)
 	elif count < 0:
 		return NpcCommons.RemoveItem(caller, itemID, -count, customField)
 	return false
 
+func CommandPurgeItem(caller : PlayerAgent, itemRef : String) -> bool:
+	if not caller:
+		return false
+
+	var itemID : int = itemRef.to_int() if itemRef.is_valid_int() else itemRef.hash()
+	var charCount : int = Launcher.SQL.PurgeItem(itemID)
+	if charCount < 0:
+		Network.CommandFeedback("Purging item %d failed" % itemID, caller.peerID)
+		return false
+
+	for peerID in Peers.peers:
+		var player : PlayerAgent = Peers.GetAgent(peerID)
+		if player and player.inventory:
+			player.inventory.PurgeItem(itemID)
+
+	Network.CommandFeedback("Item %d purged from %d characters" % [itemID, charCount], caller.peerID)
+	return true
+
 # Skills
-func CommandSkill(caller : PlayerAgent, skillName : String, levelStr : String = "1") -> bool:
+func CommandSkill(caller : PlayerAgent, skillName : String, level : int = 1) -> bool:
 	if not caller or not caller.progress:
 		return false
 
@@ -412,7 +425,6 @@ func CommandSkill(caller : PlayerAgent, skillName : String, levelStr : String = 
 	if not cell:
 		return false
 
-	var level : int = levelStr.to_int()
 	caller.progress.RemoveSkill(cell)
 	if level > 0:
 		caller.progress.AddSkill(cell, level)
@@ -455,11 +467,10 @@ func CommandRevive(caller : PlayerAgent, nick : String) -> bool:
 	return false
 
 # Admin
-func CommandPermission(caller : PlayerAgent, nickname : String, levelStr : String) -> bool:
+func CommandPermission(caller : PlayerAgent, nickname : String, level : int) -> bool:
 	if not caller:
 		return false
 
-	var level : int = levelStr.to_int()
 	if level < ActorCommons.Permission.NONE or level > ActorCommons.Permission.ADMIN:
 		Network.CommandFeedback("Invalid permission level, must be between %d and %d" % [ActorCommons.Permission.NONE, ActorCommons.Permission.ADMIN], caller.peerID)
 		return false

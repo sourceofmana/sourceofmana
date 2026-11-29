@@ -275,6 +275,31 @@ ON CONFLICT (char_id, item_id, storage, customfield) DO UPDATE SET count = exclu
 func GetStorage(charID : int, storageType : int = 0) -> Array[Dictionary]:
 	return QueryBindings("SELECT * FROM item WHERE char_id = ? AND storage = ?;", [charID, storageType])
 
+func PurgeItem(itemID : int) -> int:
+	var charIDs : Dictionary[int, bool] = {}
+	queryMutex.lock()
+	Query("BEGIN TRANSACTION;")
+
+	var itemRows : Array[Dictionary] = QueryBindings("SELECT DISTINCT char_id FROM item WHERE item_id = ?;", [itemID])
+	for row in itemRows:
+		var charID : int = row["char_id"]
+		charIDs[charID] = true
+	var success : bool = ExecuteBindings("DELETE FROM item WHERE item_id = ?;", [itemID])
+
+	for slot in ActorCommons.SlotEquipmentCount:
+		var slotName : String = ActorCommons.GetSlotName(slot).to_lower()
+		var itemColumn : String = QuoteColumn(slotName)
+		var customColumn : String = QuoteColumn(slotName + "Custom")
+		var equipmentRows : Array[Dictionary] = QueryBindings("SELECT char_id FROM equipment WHERE %s = ?;" % itemColumn, [itemID])
+		for row in equipmentRows:
+			var charID : int = row["char_id"]
+			charIDs[charID] = true
+		success = success and ExecuteBindings("UPDATE equipment SET %s = ?, %s = '' WHERE %s = ?;" % [itemColumn, customColumn, itemColumn], [DB.UnknownHash, itemID])
+
+	Query("COMMIT;" if success else "ROLLBACK;")
+	queryMutex.unlock()
+	return charIDs.size() if success else -1
+
 # Equipment
 func GetEquipment(charID : int) -> Dictionary:
 	var results : Array[Dictionary] = QueryBindings("SELECT * FROM equipment WHERE char_id = ?;", [charID])
