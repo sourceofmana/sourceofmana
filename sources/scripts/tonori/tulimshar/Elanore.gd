@@ -1,5 +1,10 @@
 extends NpcScript
 
+# Recipes
+const POTION_SLIMES : int			= 6
+const FERTILISER_LEGS : int			= 6
+const ANTIDOTE_STINGERS : int		= 3
+
 #
 func OnStart():
 	var questState : int = GetQuest(ProgressCommons.Quest.TUTORIAL)
@@ -90,15 +95,20 @@ func OnExplainUI():
 	Action(Farewell)
 
 # Main choice loop
-func GetPotionBatchCount() -> int:
-	var maggotSlimeID : int = DB.GetCellHash("Maggot Slime")
+func GetBatchCount(baseItemID : int, baseCount : int) -> int:
 	var waterBottleID : int = DB.GetCellHash("Water Bottle")
 	var pitayaID : int = DB.GetCellHash("Pitaya")
 
 	var batchCount : int = 0
-	while HasItem(maggotSlimeID, (batchCount + 1) * 6) and HasItem(waterBottleID, batchCount + 1) and HasItem(pitayaID, batchCount + 1):
+	while HasItem(baseItemID, (batchCount + 1) * baseCount) and HasItem(waterBottleID, batchCount + 1) and HasItem(pitayaID, batchCount + 1):
 		batchCount += 1
 	return batchCount
+
+func GetPotionBatchCount() -> int:
+	return GetBatchCount(DB.GetCellHash("Maggot Slime"), POTION_SLIMES)
+
+func GetAntidoteBatchCount() -> int:
+	return GetBatchCount(DB.GetCellHash("Scorpion Stinger"), ANTIDOTE_STINGERS)
 
 func OnMainChoice():
 	if GetQuest(ProgressCommons.Quest.TUTORIAL) < ProgressCommons.CompletedProgress:
@@ -125,6 +135,11 @@ func OnMainChoice():
 		Choice("Anwar sent me about his cactus.", OnExplainFertiliserPotion)
 	elif pesticideQuestState == ProgressCommons.ANWAR_PESTICIDE.ELANORE_EXPLAINED:
 		Choice("Could you make a Fertiliser Potion?", OnMakeFertiliserPotion)
+	elif pesticideQuestState == ProgressCommons.ANWAR_PESTICIDE.REWARDS_WITHDREW:
+		if GetAntidoteBatchCount() > 0:
+			Choice("I have ingredients for an Antidote.", OnAntidoteTurnIn)
+		else:
+			Choice("Do you have anything for poison?", OnAntidoteExplain)
 
 	Choice("I'd like to ask you something.", OnAskChoice)
 
@@ -146,7 +161,7 @@ func OnHelpWithPotions():
 	Choice("Maybe later.", OnPotionQuestDecline)
 
 func OnPotionQuestAccept():
-	Mes("I need six Maggot Slimes, one Water and one Pitaya for each potion. Bring those to me and I will make you a Cactus Potion in return.")
+	Mes("I need %d Maggot Slimes, 1 Water and 1 Pitaya for each potion. Bring those to me and I will make you a Cactus Potion in return." % POTION_SLIMES)
 	SetQuest(ProgressCommons.Quest.ELANORE_POTION, ProgressCommons.ELANORE_POTION.STARTED)
 	Action(OnMainChoice)
 
@@ -155,7 +170,7 @@ func OnPotionQuestDecline():
 	Action(OnMainChoice)
 
 func OnPotionQuestReminder():
-	Mes("I still need six Maggot Slimes, one Water and one Pitaya for each potion. Come back when you have them.")
+	Mes("I still need %d Maggot Slimes, 1 Water and 1 Pitaya for each potion. Come back when you have them." % POTION_SLIMES)
 	OnMainChoice()
 
 func OnPotionQuestTurnIn():
@@ -168,7 +183,7 @@ func OnPotionQuestTurnIn():
 		OnPotionBrew(1)
 
 func OnPotionBrew(brewCount : int):
-	var removeItems : Array = [[DB.GetCellHash("Maggot Slime"), 6 * brewCount], [DB.GetCellHash("Water Bottle"), brewCount], [DB.GetCellHash("Pitaya"), brewCount]]
+	var removeItems : Array = [[DB.GetCellHash("Maggot Slime"), POTION_SLIMES * brewCount], [DB.GetCellHash("Water Bottle"), brewCount], [DB.GetCellHash("Pitaya"), brewCount]]
 	ExchangeItems(removeItems, [[DB.GetCellHash("Cactus Potion"), brewCount]], OnPotionBrewed)
 
 func OnPotionBrewed(result : ActorInventory.ExchangeResult):
@@ -197,24 +212,55 @@ func OnPotionBrewedChoice():
 func OnExplainFertiliserPotion():
 	Mes("Ah, yes. I've been thinking about the farmers' recent problems. I think I have something that can help.")
 	Mes("The insect legs he gathers can serve as a base. I will infuse them with Mana to make a Fertiliser Potion that should ward off the Kaore.")
-	Mes("Bring me six Bug Legs, one Water and one Pitaya any time and I will have one ready for his field.")
+	Mes("Bring me %d Bug Legs, 1 Water and 1 Pitaya any time and I will have one ready for his field." % FERTILISER_LEGS)
 	SetQuest(ProgressCommons.Quest.ANWAR_PESTICIDE, ProgressCommons.ANWAR_PESTICIDE.ELANORE_EXPLAINED)
 	Action(OnMainChoice)
 
 func OnMakeFertiliserPotion():
-	var removeItems : Array = [[DB.GetCellHash("Bug Leg"), 6], DB.GetCellHash("Water Bottle"), DB.GetCellHash("Pitaya")]
+	var removeItems : Array = [[DB.GetCellHash("Bug Leg"), FERTILISER_LEGS], DB.GetCellHash("Water Bottle"), DB.GetCellHash("Pitaya")]
 	ExchangeItems(removeItems, [DB.GetCellHash("Fertiliser Potion")], OnFertiliserPotionMade)
 
 func OnFertiliserPotionMade(result : ActorInventory.ExchangeResult):
 	match result:
 		ActorInventory.ExchangeResult.OK:
 			SetQuest(ProgressCommons.Quest.ANWAR_PESTICIDE, ProgressCommons.ANWAR_PESTICIDE.POTION_BREWED)
-			Mes("There you go. One Fertiliser Potion.")
+			Mes("There you go!")
 		ActorInventory.ExchangeResult.MISSING_ITEMS:
-			Mes("Six Bug Legs, one Water and one Pitaya, and I will have a Fertiliser Potion ready for you.")
+			Mes("%d Bug Legs, 1 Water and 1 Pitaya, and I will have a Fertiliser Potion ready for you." % FERTILISER_LEGS)
 		ActorInventory.ExchangeResult.NO_SPACE:
 			Mes("Your bags are full, make some room first.")
 	Action(OnMainChoice)
+
+# Antidote
+func OnAntidoteExplain():
+	Mes("The scorpions have been poisoning a lot of travellers lately but we can use their stingers to create an Antidote.")
+	Mes("I will need %d Scorpion Stingers, 1 Water and 1 Pitaya for each Antidote." % ANTIDOTE_STINGERS)
+	OnMainChoice()
+
+func OnAntidoteTurnIn():
+	var batchCount : int = GetAntidoteBatchCount()
+	if batchCount > 1:
+		Mes("You brought enough for %d Antidotes! How many should I brew?" % batchCount)
+		Choice("Just one.", OnAntidoteBrew.bind(1))
+		Choice("All %d of them." % batchCount, OnAntidoteBrew.bind(batchCount))
+	else:
+		OnAntidoteBrew(1)
+
+func OnAntidoteBrew(brewCount : int):
+	var removeItems : Array = [[DB.GetCellHash("Scorpion Stinger"), ANTIDOTE_STINGERS * brewCount], [DB.GetCellHash("Water Bottle"), brewCount], [DB.GetCellHash("Pitaya"), brewCount]]
+	ExchangeItems(removeItems, [[DB.GetCellHash("Antidote"), brewCount]], OnAntidoteBrewed)
+
+func OnAntidoteBrewed(result : ActorInventory.ExchangeResult):
+	match result:
+		ActorInventory.ExchangeResult.OK:
+			Mes("Here you go. Drink it as soon as you feel the poison.")
+			Action(OnPotionBrewedChoice)
+		ActorInventory.ExchangeResult.MISSING_ITEMS:
+			Mes("Hmm, you don't seem to have the ingredients anymore.")
+			Action(OnMainChoice)
+		ActorInventory.ExchangeResult.NO_SPACE:
+			Mes("Your bags are full, make some room first.")
+			Action(OnMainChoice)
 
 # What is Kaore
 func OnExplainKaore():

@@ -11,8 +11,7 @@ const QUEST_STINGERS : int			= 6
 const QUEST_POTIONS : int			= 1
 
 # Rewards
-const QUEST_DRINKS : int			= 6
-const QUEST_PITAYAS : int			= 6
+const QUEST_PITAYAS : int			= 12
 const QUEST_EXP : int				= 500
 const PESTICIDE_EXP : int			= 100
 
@@ -23,7 +22,6 @@ var stingerID : int					= DB.GetCellHash("Scorpion Stinger")
 var fertiliserPotionID : int		= DB.GetCellHash("Fertiliser Potion")
 
 # Reward items
-var cactusDrinkID : int				= DB.GetCellHash("Cactus Drink")
 var pitayaID : int					= DB.GetCellHash("Pitaya")
 
 #
@@ -112,7 +110,7 @@ func CompleteChoice():
 # Deliveries
 func OnTurnIn():
 	var removeItems : Array = [[bugLegID, QUEST_BUGLEGS], [maggotSlimeID, QUEST_SLIMES], [stingerID, QUEST_STINGERS]]
-	var addItems : Array = [[cactusDrinkID, QUEST_DRINKS], [pitayaID, QUEST_PITAYAS]]
+	var addItems : Array = [[pitayaID, QUEST_PITAYAS]]
 	ExchangeItems(removeItems, addItems, OnDeliveryExchanged)
 
 func OnDeliveryExchanged(result : ActorInventory.ExchangeResult):
