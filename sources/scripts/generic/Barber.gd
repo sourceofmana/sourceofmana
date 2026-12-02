@@ -5,7 +5,7 @@ func OnStart():
 	Mes("Would you like to change your hair style or color today?")
 	Choice("I want to try another style", OnHairstyle)
 	Choice("A new color", OnHaircolor)
-	Choice("None", OnQuit)
+	Choice("None")
 
 func OnHairstyle():
 	var hairstyles : Array[HairstyleData] = DB.HairstylesDB.values()
@@ -19,7 +19,7 @@ func OnHairstyle():
 	own.stat.SetHairstyle(newStyleIdx)
 
 	Choice("Another style", OnHairstyle)
-	Choice("Perfect!", OnQuit)
+	Choice("Perfect!")
 
 func OnHaircolor():
 	var haircolors : Array = DB.PalettesDB[DB.Palette.HAIR].values()
@@ -33,4 +33,4 @@ func OnHaircolor():
 	own.stat.SetHaircolor(newColorIdx)
 
 	Choice("Another color", OnHaircolor)
-	Choice("Perfect!", OnQuit)
+	Choice("Perfect!")

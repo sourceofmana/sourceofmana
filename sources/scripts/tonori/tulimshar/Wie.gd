@@ -37,7 +37,7 @@ func OnStart():
 				Mes("Hey, no cheating! Go play your game!")
 			else:
 				Mes("Shhh, they're playing! You can watch though.")
-			Choice("Ok ok", OnQuit)
+			Choice("Ok ok")
 			Choice("How do you play?", ShowRules)
 			if isPlaying:
 				Choice("I have to go", CancelPvP)
