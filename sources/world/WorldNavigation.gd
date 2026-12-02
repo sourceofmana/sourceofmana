@@ -44,7 +44,7 @@ static func GetRandomPosition(inst : WorldInstance) -> Vector2i:
 	assert(false, "Mob could not be spawned, no available point on the navigation mesh were found")
 	return Vector2i.ZERO
 
-static func GetRandomPositionAABB(inst : WorldInstance, pos : Vector2i, offset : Vector2i) -> Vector2i:
+static func GetRandomPositionAABB(inst : WorldInstance, pos : Vector2i, offset : Vector2i, fallbackRandom : bool = true) -> Vector2i:
 	assert(inst != null, "Could not create a random position for a non-initialized instance")
 	if inst != null:
 		for i in NetworkCommons.NavigationSpawnTry:
@@ -54,10 +54,27 @@ static func GetRandomPositionAABB(inst : WorldInstance, pos : Vector2i, offset :
 			if NavigationServer2D.region_owns_point(inst.map.regionRID, randPoint):
 				return NavigationServer2D.region_get_closest_point(inst.map.regionRID, randPoint)
 
-		return GetRandomPosition(inst)
+		if fallbackRandom:
+			return GetRandomPosition(inst)
+		else:
+			return NavigationServer2D.region_get_closest_point(inst.map.regionRID, pos)
 	return Vector2i.ZERO
 
-static func GetRandomPositionRing(inst : WorldInstance, pos : Vector2i, minRadius : float, maxRadius : float) -> Vector2i:
+static func GetRandomPositionRect(inst : WorldInstance, area : Rect2i, fallbackRandom : bool = true) -> Vector2i:
+	assert(inst != null, "Could not create a random position for a non-initialized instance")
+	if inst != null:
+		for i in NetworkCommons.NavigationSpawnTry:
+			var randPoint : Vector2i = Vector2i(randi_range(area.position.x, area.end.x), randi_range(area.position.y, area.end.y))
+			if NavigationServer2D.region_owns_point(inst.map.regionRID, randPoint):
+				return NavigationServer2D.region_get_closest_point(inst.map.regionRID, randPoint)
+
+		if fallbackRandom:
+			return GetRandomPosition(inst)
+		else:
+			return NavigationServer2D.region_get_closest_point(inst.map.regionRID, area.get_center())
+	return Vector2i.ZERO
+
+static func GetRandomPositionRing(inst : WorldInstance, pos : Vector2i, minRadius : float, maxRadius : float, fallbackRandom : bool = true) -> Vector2i:
 	assert(inst != null, "Could not create a random position for a non-initialized instance")
 	if inst != null:
 		for i in NetworkCommons.NavigationSpawnTry:
@@ -69,7 +86,10 @@ static func GetRandomPositionRing(inst : WorldInstance, pos : Vector2i, minRadiu
 			if NavigationServer2D.region_owns_point(inst.map.regionRID, randPoint):
 				return NavigationServer2D.region_get_closest_point(inst.map.regionRID, randPoint)
 
-		return GetRandomPosition(inst)
+		if fallbackRandom:
+			return GetRandomPosition(inst)
+		else:
+			return NavigationServer2D.region_get_closest_point(inst.map.regionRID, pos)
 	return Vector2i.ZERO
 
 static func GetPolygonCenter(polygon : PackedVector2Array) -> Vector2:
