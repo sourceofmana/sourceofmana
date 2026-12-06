@@ -478,10 +478,38 @@ const MaxEntityRadiusSize : int				= 256
 const DisplacementVector : Vector2			= Vector2(32, 32)
 const MismatchPathSquaredThreshold : float	= 32 * 32
 const MaxDisplacementSquareLength : float	= 64 * 64
-const InputApproximationUnit : int			= 16
 const MinVelocityThreshold : float			= 5
 const StaggerDurationMs : int				= 200
-static var InputApproximationDelta : float	= 360.0 / InputApproximationUnit
+
+const InputDirections : int					= 16
+const InputDirectionHysteresis : float		= 0.25
+const InputSectorAngle : float				= TAU / InputDirections
+const InputDirectionKeepCos : float			= cos(InputSectorAngle * (0.5 + InputDirectionHysteresis))
+const VelocityDeadbandCos : float			= cos(InputSectorAngle / 2)
+const VelocityDeadbandSpeedRatio : float	= 0.125
+
+static func FilterVelocity(applied : Vector2, wanted : Vector2, walkSpeed : float, isPrecise : bool) -> Vector2:
+	if applied == wanted or applied.is_zero_approx() or wanted.is_zero_approx():
+		return wanted
+
+	if isPrecise:
+		var hasAxisDrifted : bool = absf(wanted.x - applied.x) > MinVelocityThreshold or absf(wanted.y - applied.y) > MinVelocityThreshold
+		return wanted if hasAxisDrifted else applied
+
+	var appliedSpeed : float = applied.length()
+	var wantedSpeed : float = wanted.length()
+	var speedTolerance : float = maxf(MinVelocityThreshold, walkSpeed * VelocityDeadbandSpeedRatio)
+	var isWithinDeadband : bool = absf(appliedSpeed - wantedSpeed) <= speedTolerance and applied.dot(wanted) >= appliedSpeed * wantedSpeed * VelocityDeadbandCos
+	return applied if isWithinDeadband else wanted
+
+static func FilterInputDirection(applied : Vector2, wanted : Vector2) -> Vector2:
+	if wanted.is_zero_approx():
+		return Vector2.ZERO
+
+	if not applied.is_zero_approx() and applied.dot(wanted) >= applied.length() * wanted.length() * InputDirectionKeepCos:
+		return applied
+
+	return Vector2.from_angle(roundf(wanted.angle() / InputSectorAngle) * InputSectorAngle) * wanted.length()
 
 # Camera
 const CameraZoomLevels : PackedVector2Array	= [

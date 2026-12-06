@@ -17,6 +17,8 @@ var cooldownTimers : Dictionary[int, bool]	= {}
 var hasCurrentGoal : bool				= false
 var isRelativeMode : bool				= false
 var lastPositions : PackedVector2Array	= []
+var lastPathIndex : int					= 0
+var requirePreciseVelocity : bool		= false
 
 var currentDirection : Vector2			= Vector2.ZERO
 var currentOrientation : Vector2		= Vector2.ZERO
@@ -44,7 +46,7 @@ func SwitchInputMode(clearCurrentInput : bool):
 func UpdateInput():
 	if isRelativeMode:
 		if currentDirection != Vector2.ZERO:
-			var pos : Vector2i = currentDirection * ActorCommons.DisplacementVector + position
+			var pos : Vector2 = currentDirection * ActorCommons.DisplacementVector + position
 			if WorldNavigation.GetPathLengthSquared(self, pos) <= ActorCommons.MaxDisplacementSquareLength:
 				WalkToward(pos)
 				currentInput = currentDirection
@@ -53,8 +55,11 @@ func UpdateInput():
 
 	if hasCurrentGoal:
 		if agent and not agent.is_navigation_finished():
-			var clampedDirection : Vector2 = Vector2(global_position.direction_to(agent.get_next_path_position()).normalized() * ActorCommons.InputApproximationUnit)
-			currentInput = Vector2(clampedDirection) / ActorCommons.InputApproximationUnit
+			currentInput = global_position.direction_to(agent.get_next_path_position())
+			var pathIndex : int = agent.get_current_navigation_path_index()
+			if pathIndex > lastPathIndex:
+				requirePreciseVelocity = true
+			lastPathIndex = pathIndex
 
 			if lastPositions.size() + 1 > ActorCommons.LastMeanValueMax:
 				lastPositions.remove_at(0)
@@ -94,7 +99,7 @@ func SetRelativeMode(enable : bool, givenDirection : Vector2):
 	if givenDirection == Vector2.ZERO:
 		ResetNav()
 		isRelativeMode = false
-	currentDirection = givenDirection
+	currentDirection = ActorCommons.FilterInputDirection(currentDirection, givenDirection)
 
 func WalkToward(pos : Vector2):
 	if pos == position:
@@ -108,6 +113,8 @@ func WalkToward(pos : Vector2):
 
 	hasCurrentGoal = true
 	lastPositions.clear()
+	if not isRelativeMode:
+		requirePreciseVelocity = true
 	if agent:
 		agent.target_position = pos
 
@@ -370,9 +377,12 @@ func _velocity_computed(safeVelocity : Vector2i):
 	if wasZero or isZero:
 		requireFullUpdate = true
 		velocity = currentVelocity
-	elif abs(currentVelocity.x - velocity.x) > ActorCommons.MinVelocityThreshold or abs(currentVelocity.y - velocity.y) > ActorCommons.MinVelocityThreshold:
-		requireUpdate = true
-		velocity = currentVelocity
+	else:
+		var filteredVelocity : Vector2 = ActorCommons.FilterVelocity(velocity, currentVelocity, stat.current.walkSpeed, requirePreciseVelocity or isRelativeMode)
+		if filteredVelocity != velocity:
+			requireUpdate = true
+			velocity = filteredVelocity
+	requirePreciseVelocity = false
 
 	if velocity != Vector2.ZERO:
 		currentOrientation = velocity.normalized()

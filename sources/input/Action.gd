@@ -158,6 +158,7 @@ func UpdateMove():
 			Launcher.Map.ClearDelayedPickupCallback()
 			if clickTimer.get_time_left() > 0:
 				clickTimer.stop()
+			move = ActorCommons.FilterInputDirection(previousMove, move)
 			if previousMove != move or wasFacing != isFacing:
 				if isFacing:
 					Network.SetOrientation(move)
