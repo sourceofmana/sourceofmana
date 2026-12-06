@@ -47,6 +47,7 @@ func RegisterCommands():
 	CommandManager.Register("q", CommandQuery, ActorCommons.Permission.NONE, "q <player>" )
 	CommandManager.Register("trade", CommandTrade, ActorCommons.Permission.NONE, "trade <player>" )
 	CommandManager.Register("deploy", CommandDeploy, ActorCommons.Permission.ADMIN, "deploy, installs the latest CI build and restarts the server" )
+	CommandManager.Register("timescale", CommandTimeScale, ActorCommons.Permission.ADMIN, "timescale <multiplier>" )
 
 static func UnregisterCommands():
 	CommandManager.Unregister("spawn")
@@ -93,6 +94,7 @@ static func UnregisterCommands():
 	CommandManager.Unregister("q")
 	CommandManager.Unregister("trade")
 	CommandManager.Unregister("deploy")
+	CommandManager.Unregister("timescale")
 
 # Spawn 'x' times a specific monster near the calling player
 func CommandSpawn(caller : PlayerAgent, entityName : String, count : int = 1) -> bool:
@@ -365,6 +367,21 @@ func CommandDeploy(caller : PlayerAgent) -> bool:
 		return false
 
 	return Launcher.World.deploy.Request(caller)
+
+func CommandTimeScale(caller : PlayerAgent, multiplier : float = 0.0) -> bool:
+	if not caller or multiplier < 0.0:
+		return false
+
+	if multiplier > 0.0:
+		var physicsTicks : int = int(ProjectSettings.get_setting("physics/common/physics_ticks_per_second"))
+		var maxPhysicsSteps : int = int(ProjectSettings.get_setting("physics/common/max_physics_steps_per_frame"))
+		Engine.set_time_scale(multiplier)
+		Engine.set_max_fps(int(ProjectSettings.get_setting("application/run/max_fps")))
+		Engine.set_physics_ticks_per_second(maxi(1, roundi(physicsTicks * multiplier)))
+		Engine.set_max_physics_steps_per_frame(maxi(maxPhysicsSteps, ceili(maxPhysicsSteps * multiplier)))
+		Network.NotifyGlobal("SetTimeScale", [multiplier])
+	Network.CommandFeedback("Time scale: %.2fx" % Engine.get_time_scale(), caller.peerID)
+	return true
 
 # Progress
 func CommandQuest(caller : PlayerAgent, questName : String, state : int) -> bool:

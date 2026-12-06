@@ -494,6 +494,10 @@ func CommandFeedback(feedback : String, peerID : int = NetworkCommons.PeerOfflin
 func CommandModifier(effect : CellCommons.Modifier, value : float, peerID : int = NetworkCommons.PeerOfflineID):
 	CallClient("CommandModifier", [effect, value], peerID)
 
+@rpc("authority", "call_remote", "reliable", EChannel.ENTITY)
+func SetTimeScale(scale : float, peerID : int = NetworkCommons.PeerOfflineID):
+	CallClient("SetTimeScale", [scale], peerID)
+
 @rpc("any_peer", "call_remote", "reliable", EChannel.ENTITY)
 func TriggerCommand(command : String, peerID : int = NetworkCommons.PeerAuthorityID):
 	CallServer("TriggerCommand", [command], peerID)

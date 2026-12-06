@@ -425,6 +425,9 @@ func CommandFeedback(feedback : String, _peerID : int):
 	if Launcher.GUI and Launcher.GUI.chatContainer:
 		Launcher.GUI.chatContainer.AddLocalFeedback(feedback)
 
+func SetTimeScale(scale : float, _peerID : int):
+	Engine.set_time_scale(scale)
+
 func CommandModifier(effect : CellCommons.Modifier, value : float, _peerID : int):
 	if not Launcher.Player or not Launcher.Player.stat or not Launcher.Player.stat.modifiers:
 		return false
@@ -477,6 +480,7 @@ func DisconnectServer():
 	if Network.webRTCActive:
 		Util.PrintLog("Client", "WebSocket dropped, continuing on WebRTC")
 		return
+
 	Launcher.Mode(true, true)
 	FSM.EnterState(FSM.States.LOGIN_SCREEN)
 	Peers.RemovePeer(NetworkCommons.PeerOfflineID)
