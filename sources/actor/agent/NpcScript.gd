@@ -535,8 +535,8 @@ func OnAreaExit(_player : PlayerAgent): pass
 func OnQuit():
 	if IsPlayer():
 		FlushRemainingActions()
-	else:
-		npc.SubInteraction()
+		if is_instance_valid(npc):
+			npc.SubInteraction()
 
 func FlushRemainingActions():
 	if isProcessing:

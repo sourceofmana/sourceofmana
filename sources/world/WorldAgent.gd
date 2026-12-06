@@ -31,14 +31,15 @@ static func AddAgent(agent : BaseAgent):
 static func RemoveAgent(agent : BaseAgent):
 	assert(agent != null, "Agent is null, can't remove it")
 	if agent:
+		var inst : WorldInstance = GetInstanceFromAgent(agent)
+		PopAgent(agent)
 		if agent is AIAgent:
-			var inst : WorldInstance = agent.get_parent()
 			if inst and inst.timers and agent.spawnInfo and agent.spawnInfo.is_persistant:
 				Callback.SelfDestructTimer(inst.timers, agent.spawnInfo.respawn_delay, WorldAgent.CreateAgent, [agent.spawnInfo, inst.id])
 			if agent.leader != null:
 				agent.leader.RemoveFollower(agent)
-
-		PopAgent(agent)
+			if not agent.followers.is_empty():
+				AICommons.ReleaseFollowers(agent)
 		agents.erase(agent.get_rid().get_id())
 		agent.queue_free()
 

@@ -63,7 +63,9 @@ const ReachDistance : float			= 400
 const ReachDistanceSquared : float	= ReachDistance * ReachDistance
 const MaxAttackerCount : int		= 8
 const WanderDistanceSquared : float	= MaxOffsetDistance * MaxOffsetDistance
+
 const EnableAvoidance : bool		= false
+const AvoidanceLayers : int			= 1
 
 #
 static func GeRandomtOffset() -> Vector2i:
@@ -78,7 +80,7 @@ static func GetUnstuckTimer() -> float:
 	return randf_range(MinUnstuckTimer, MaxUnstuckTimer)
 
 static func IsStuck(agent : AIAgent) -> bool:
-	return agent.lastPositions.size() >= 5 and abs(agent.lastPositions[0] - agent.lastPositions[4]) < 1
+	return agent.lastPositions.size() >= ActorCommons.LastMeanValueMax and agent.lastPositions[0].distance_squared_to(agent.lastPositions[-1]) < 1.0
 
 static func IsActionInProgress(agent : AIAgent) -> bool:
 	return agent.actionTimer and not agent.actionTimer.is_stopped()
@@ -92,7 +94,8 @@ static func IsReachable(agent : AIAgent, target : BaseAgent) -> bool:
 static func IsStationary(agent : AIAgent) -> bool:
 	return (agent.data and agent.data._behaviour & AICommons.Behaviour.IMMOBILE) or \
 		(agent.aiBehaviour & AICommons.Behaviour.IMMOBILE) or \
-		(agent.spawnInfo and agent.spawnInfo.spawn_offset == Vector2i.ZERO and not agent.spawnInfo.is_global)
+		(agent.spawnInfo and agent.spawnInfo.spawn_offset == Vector2i.ZERO and not agent.spawnInfo.is_global \
+		and not AIRoutine.HasPlaces(agent) and not AISquad.IsMember(agent))
 
 static func CanWalk(agent: AIAgent):
 	return agent.agent != null
@@ -125,6 +128,17 @@ static func GetRandomSkill(agent : AIAgent, target : BaseAgent) -> SkillCell:
 				if randProba <= 0.0:
 					return skill
 	return null
+
+static func GetRefreshDelay(agent : AIAgent) -> float:
+	if agent.aiState == State.ATTACK:
+		return MinRefreshDelay
+	if AISquad.IsFollower(agent) and AISquad.IsLeaderTraveling(agent.leader as AIAgent):
+		return AISquad.RefreshDelay
+	return agent.aiRefreshDelay
+
+static func WakeAgent(agent : AIAgent):
+	if agent.aiTimer and agent.aiTimer.is_node_ready():
+		AI.Refresh(agent)
 
 static func HasExpiredNodeGoal(agent : AIAgent):
 	return agent.hasNodeGoal and (agent.nodeGoal == null or (agent.nodeGoal is BaseAgent and not (ActorCommons.IsAlive(agent.nodeGoal) and SkillCommons.IsSameInstance(agent, agent.nodeGoal))))
@@ -169,8 +183,8 @@ static func ApplyAggressiveBehaviour(agent : AIAgent) -> bool:
 		if agent.aiState != State.ATTACK or agent.nodeGoal != nearest:
 			AI.SetState(agent, State.ATTACK, true)
 		return true
-
-	AI.Reset(agent)
+	elif agent.aiState == State.ATTACK:
+		AI.Reset(agent)
 	return false
 
 static func ApplyStealBehaviour(agent : AIAgent) -> bool:
@@ -198,7 +212,7 @@ static func ApplyStealBehaviour(agent : AIAgent) -> bool:
 	return false
 
 static func ApplyFollowerBehaviour(agent : AIAgent) -> bool:
-	if not IsActionInProgress(agent):
+	if not IsActionInProgress(agent) and not AISquad.IsMember(agent):
 		if not agent.leader:
 			RegisterToNearbyLeader(agent)
 		if agent.leader and agent.leader.aiState == State.ATTACK and agent.aiState == State.IDLE:
@@ -265,3 +279,18 @@ static func ApplySpawnerBehaviour(agent : AIAgent) -> bool:
 			nbSpawned += spawnedAgents.size()
 
 	return nbSpawned > 0
+
+static func ReleaseFollowers(agent : AIAgent):
+	var squadMembers : Array[AIAgent] = []
+	for groupID in agent.followers:
+		for follower : AIAgent in agent.followers[groupID]:
+			follower.leader = null
+			if follower.nodeGoal == agent:
+				follower.ResetNav()
+			if AISquad.IsMember(follower):
+				squadMembers.append(follower)
+	agent.followers.clear()
+
+	# Squad members pick a new leader among themselves
+	if not squadMembers.is_empty():
+		AISquad.Regroup(squadMembers)

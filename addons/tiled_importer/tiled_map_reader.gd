@@ -66,6 +66,8 @@ var _loaded_templates = {}
 var _tileset_path_to_first_gid = {}
 # Custom objects
 var spawn_pool : Array = []
+var spawn_place_names : Dictionary = {}
+var place_pool : Dictionary = {}
 var warp_pool : Array = []
 var port_pool : Array = []
 var adjacent_map_ids : Array[int] = []
@@ -266,6 +268,8 @@ func build_server() -> MapServerData:
 	root.flags = map_flags
 
 	for spawn in spawn_pool:
+		if spawn in spawn_place_names:
+			resolve_spawn_places(spawn, spawn_place_names[spawn])
 		root.spawns.append(spawn)
 
 	# Convert warps and ports to NPC spawn entries
@@ -276,6 +280,38 @@ func build_server() -> MapServerData:
 		root.spawns.append(_create_warp_spawn(port))
 
 	return root
+
+# Places are listed as "Market, Field:20-40, Hill", an optional ":min-max" overriding the place's own stay
+func resolve_spawn_places(spawn : SpawnObject, entries : String):
+	for entry in entries.split(",", false):
+		var parts : PackedStringArray = entry.split(":", true, 1)
+		var place_name : String = parts[0].strip_edges()
+		if not place_name in place_pool:
+			print_error("Spawn %s references an unknown place '%s'" % [spawn.nick if not spawn.nick.is_empty() else str(spawn.id), place_name])
+			continue
+
+		var stay : Vector2 = place_pool[place_name].stay
+		if parts.size() > 1:
+			var inline_stay : Vector2 = parse_place_stay(parts[1], place_name)
+			if inline_stay != SpawnObject.UnsetPlaceStay:
+				stay = inline_stay
+		spawn.places.append(place_pool[place_name].rect)
+		spawn.place_stays.append(stay)
+
+# A stay is "seconds" or "min-max" seconds, 0 walks through the place without stopping, unset falls back to the AI default stay
+func parse_place_stay(text : String, place_name : String) -> Vector2:
+	var bounds : PackedStringArray = text.split("-", false)
+	for bound_id in bounds.size():
+		bounds[bound_id] = bounds[bound_id].strip_edges()
+		if not bounds[bound_id].is_valid_float():
+			bounds.clear()
+			break
+
+	match bounds.size():
+		1: return Vector2(bounds[0].to_float(), bounds[0].to_float())
+		2: return Vector2(bounds[0].to_float(), bounds[1].to_float())
+	print_error("Place %s has an invalid stay '%s', expected 'seconds' or 'min-max'" % [place_name, text])
+	return SpawnObject.UnsetPlaceStay
 
 var WarpHash : int = "Warp".hash()
 const WarpFx : PackedScene = preload("res://presets/effects/particles/WarpLocation.tscn")
@@ -657,9 +693,32 @@ func make_layer(tmxLayer, parent, data, zindex) -> TileMapLayer:
 											break
 								if "trigger_radius" in object.properties:
 									spawn_object.trigger_radius = object.properties.trigger_radius
+								if "places" in object.properties:
+									spawn_place_names[spawn_object] = str(object.properties.places)
+								if "place_order" in object.properties:
+									match str(object.properties.place_order).to_lower():
+										"sequential": spawn_object.place_sequential = true
+										"random": spawn_object.place_sequential = false
+										_: print_error("Spawn %s has an invalid place_order '%s', expected 'random' or 'sequential'" % [object.name, object.properties.place_order])
+								if "squad" in object.properties:
+									spawn_object.squad = str(object.properties.squad)
 							spawn_object.is_global = spawn_object.spawn_position < Vector2i.LEFT
 							spawn_object.is_persistant = true
 							spawn_pool.push_back(spawn_object)
+						continue
+
+					# Place objects are named areas visited by NPC routines, resolved on spawns when building the server data
+					elif object.type == "Place":
+						if not shape is RectangleShape2D:
+							print_error("Place object %s is not set as a rectangle shape" % object.name)
+						else:
+							var stay : Vector2 = SpawnObject.UnsetPlaceStay
+							if "properties" in object and "stay" in object.properties:
+								stay = parse_place_stay(str(object.properties.stay), str(object.name))
+							place_pool[str(object.name)] = {
+								"rect": Rect2i(Vector2i(pos), Vector2i(shape.extents * 2)),
+								"stay": stay,
+							}
 						continue
 
 					# FX objects load a particle effect scene and add it to the Effects node

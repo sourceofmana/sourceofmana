@@ -16,7 +16,7 @@ var cooldownTimers : Dictionary[int, bool]	= {}
 
 var hasCurrentGoal : bool				= false
 var isRelativeMode : bool				= false
-var lastPositions : PackedFloat32Array	= []
+var lastPositions : PackedVector2Array	= []
 
 var currentDirection : Vector2			= Vector2.ZERO
 var currentOrientation : Vector2		= Vector2.ZERO
@@ -58,7 +58,7 @@ func UpdateInput():
 
 			if lastPositions.size() + 1 > ActorCommons.LastMeanValueMax:
 				lastPositions.remove_at(0)
-			lastPositions.push_back(agent.distance_to_target())
+			lastPositions.push_back(position)
 		else:
 			SwitchInputMode(true)
 
@@ -269,6 +269,7 @@ func SetData():
 		agent.set_radius(data._radius)
 		agent.set_neighbor_distance(data._radius * 2.0)
 		agent.set_avoidance_priority(clampf(data._radius / float(ActorCommons.MaxEntityRadiusSize), 0.0, 1.0))
+		Callback.AddCallback(agent.velocity_computed, self._velocity_computed, [])
 		add_child.call_deferred(agent)
 		RefreshWalkSpeed()
 
@@ -337,6 +338,9 @@ func NotifyPosition():
 		Network.NotifyNeighbours(self, "UpdateEntity", [get_rid().get_id(), velocity, position, NetworkCommons.FrameID()], true, true)
 
 func _velocity_computed(safeVelocity : Vector2i):
+	if not is_inside_tree() or not can_process():
+		return
+
 	var isStaggered : bool = IsStaggered()
 	if isStaggered:
 		safeVelocity = Vector2i.ZERO
@@ -359,7 +363,7 @@ func _velocity_computed(safeVelocity : Vector2i):
 	var wasZero : bool = velocity.is_zero_approx()
 	var isZero : bool = safeVelocity == Vector2i.ZERO
 	if wasZero and isZero:
-		if self is AIAgent and not isStaggered:
+		if self is AIAgent and not isStaggered and not hasCurrentGoal:
 			set_physics_process(false)
 		return
 

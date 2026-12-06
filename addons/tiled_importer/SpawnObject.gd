@@ -23,6 +23,11 @@ class_name SpawnObject
 @export_category("Area")
 @export var trigger_radius : float		= 0.0
 @export var trigger_polygon : PackedVector2Array	= []
+@export_category("Routine")
+@export var places : Array[Rect2i]		= []
+@export var place_stays : PackedVector2Array	= []
+@export var place_sequential : bool		= false
+@export var squad : String				= ""
 @export_category("Warp")
 @export var destination_map : int		= DB.UnknownHash
 @export var destination_pos : Vector2	= Vector2.ZERO
@@ -31,4 +36,5 @@ class_name SpawnObject
 @export var disembark_pos : Vector2		= Vector2.ZERO
 
 #
+const UnsetPlaceStay : Vector2			= Vector2(-1, -1)
 var map : WorldMap						= null

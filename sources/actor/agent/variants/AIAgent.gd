@@ -21,8 +21,21 @@ var skillSelected : SkillCell			= null
 var minWanderingSpeed : int				= 100
 var maxWanderingSpeed : int				= 100
 
+var placeIndex : int					= -1
+var placeTimer : Timer					= null
+var isTraveling : bool					= false
+var isFollowing : bool					= false
+
+var squadSlot : int						= 0
+var squadHeading : Vector2				= Vector2.ZERO
+var squadJitter : Vector2				= Vector2.ZERO
+var squadJitterTarget : Vector2			= Vector2.ZERO
+var squadJitterExpiry : int				= 0
+
 #
 func ResetNav():
+	isFollowing = false
+	isTraveling = false
 	super.ResetNav()
 	if hasNodeGoal:
 		hasNodeGoal = false
@@ -130,9 +143,17 @@ func SetData():
 	minWanderingSpeed = int(stat.current.walkSpeed / 4)
 	maxWanderingSpeed = int(stat.current.walkSpeed / 2)
 	super.SetData()
+	if AISquad.IsMember(self):
+		AISquad.Join(self)
 
 func _exit_tree():
 	AI.Stop(self)
+	super._exit_tree()
+
+func _physics_process(delta : float):
+	if isFollowing:
+		AISquad.UpdateFollow(self, delta)
+	super._physics_process(delta)
 
 func _ready():
 	super._ready()
@@ -141,3 +162,10 @@ func _ready():
 	aiTimer.set_one_shot(true)
 	Callback.OneShotCallback(aiTimer.ready, AI.Reset, [self])
 	add_child.call_deferred(aiTimer)
+
+	if AIRoutine.HasPlaces(self):
+		placeTimer = Timer.new()
+		placeTimer.set_name("PlaceTimer")
+		placeTimer.set_one_shot(true)
+		Callback.PlugCallback(placeTimer.timeout, AIRoutine.AdvancePlace, [self])
+		add_child.call_deferred(placeTimer)

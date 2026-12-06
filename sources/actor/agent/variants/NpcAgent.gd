@@ -34,6 +34,8 @@ func Interact(player : Actor):
 func AddInteraction():
 	if interactionCount == 0:
 		AI.Stop(self)
+		if AISquad.IsFollower(self):
+			AICommons.WakeAgent(leader as AIAgent)
 	interactionCount = interactionCount + 1
 
 func SubInteraction():

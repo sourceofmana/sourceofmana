@@ -16,6 +16,8 @@ static func SetState(agent : AIAgent, state : AICommons.State, force : bool = fa
 				agent.skillSelected = null
 			else:
 				agent.ResetNav()
+		if agent.aiState != AICommons.State.WALK:
+			AISquad.SetAvoidance(agent, false)
 		if AICommons.EnableAvoidance and agent.agent:
 			agent.agent.avoidance_enabled = agent.aiState == AICommons.State.ATTACK
 
@@ -51,7 +53,7 @@ static func Refresh(agent : AIAgent):
 		_:
 			assert(false, "AI state not handled")
 
-	Callback.LoopTimer(agent.aiTimer, AICommons.MinRefreshDelay if agent.aiState == AICommons.State.ATTACK else agent.aiRefreshDelay)
+	Callback.LoopTimer(agent.aiTimer, AICommons.GetRefreshDelay(agent))
 
 static func HandleBehaviour(agent : AIAgent):
 	var handled : bool = false
@@ -75,6 +77,8 @@ static func HandleBehaviour(agent : AIAgent):
 		handled = AICommons.ApplyAggressiveBehaviour(agent)
 
 	# Check if should walk
+	if not handled:
+		handled = AISquad.ApplyBehaviour(agent)
 	if not handled and agent.aiBehaviour & AICommons.Behaviour.STEAL:
 		handled = AICommons.ApplyStealBehaviour(agent)
 	if not handled and agent.aiBehaviour & AICommons.Behaviour.FOLLOWER:
@@ -92,7 +96,7 @@ static func StateIdle(agent : AIAgent):
 			Callback.StartTimer(agent.actionTimer, AICommons.GetWalkTimer(), AI.ToWalk.bind(agent))
 
 static func StateWalk(agent : AIAgent):
-	if not AICommons.IsAgentMoving(agent) or AICommons.IsStuck(agent):
+	if not AICommons.IsAgentMoving(agent) or (not AISquad.IsFollowingLeader(agent) and AICommons.IsStuck(agent)):
 		Reset(agent)
 
 static func StateAttack(agent : AIAgent):
@@ -117,13 +121,23 @@ static func StateAttack(agent : AIAgent):
 
 # Could be delayed, always check if agent is inside a map
 static func ToWalk(agent : AIAgent):
+	if AISquad.IsHeldByDialogue(agent):
+		return
+
 	var inst : WorldInstance = WorldAgent.GetInstanceFromAgent(agent)
 	if inst:
 		SetState(agent, AICommons.State.WALK, true)
+		Callback.OneShotCallback(agent.agent.navigation_finished, AI.SetState, [agent, AICommons.State.IDLE])
+		agent.isTraveling = false
 		var position : Vector2i = agent.position
-		if agent.leader != null:
+		var walkSpeed : float = randi_range(agent.minWanderingSpeed, agent.maxWanderingSpeed)
+		if AISquad.IsFollower(agent):
+			AISquad.ToWanderAroundSlot(agent, inst, walkSpeed)
+		elif agent.leader != null:
 			position = WorldNavigation.GetRandomPositionAABB(inst, agent.leader.position, AICommons.MaxOffsetVector)
 			agent.SetNodeGoal(agent.leader, position)
+		elif AIRoutine.HasPlaces(agent):
+			AIRoutine.ToPlace(agent, inst, walkSpeed)
 		else:
 			# Check if agent is within its spawn wandering zone
 			var deltaPosition: Vector2 = agent.position - Vector2(agent.spawnInfo.spawn_position)
@@ -134,10 +148,11 @@ static func ToWalk(agent : AIAgent):
 			else:
 				position = WorldNavigation.GetRandomPositionAABB(inst, agent.spawnInfo.spawn_position, agent.spawnInfo.spawn_offset)
 			agent.SetNodeGoal(agent, position)
-			var walkSpeed : int = randi_range(agent.minWanderingSpeed, agent.maxWanderingSpeed)
 			agent.currentWalkSpeed = Vector2(walkSpeed, walkSpeed)
 
-		Callback.OneShotCallback(agent.agent.navigation_finished, AI.SetState, [agent, AICommons.State.IDLE])
+		AISquad.SetAvoidance(agent, agent.isTraveling)
+		if agent.isTraveling:
+			AISquad.WakeFollowers(agent)
 
 static func ToAttack(agent : AIAgent, target : BaseAgent):
 	if AICommons.IsAgentMoving(agent):

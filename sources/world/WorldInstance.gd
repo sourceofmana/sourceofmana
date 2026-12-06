@@ -68,15 +68,4 @@ func RefreshProcessMode():
 	if players.is_empty() and timers.get_child_count() > 0:
 		QueryProcessMode(ActorCommons.MapProcessingToggleExtraDelay)
 	else:
-		var toggle : bool = players.is_empty()
-		set_process_mode(ProcessMode.PROCESS_MODE_DISABLED if toggle else ProcessMode.PROCESS_MODE_INHERIT)
-		for npc in npcs:
-			if npc.aiTimer:
-				npc.aiTimer.set_paused(toggle)
-			if npc.actionTimer:
-				npc.actionTimer.set_paused(toggle)
-		for mob in mobs:
-			if mob.aiTimer:
-				mob.aiTimer.set_paused(toggle)
-			if mob.actionTimer:
-				mob.actionTimer.set_paused(toggle)
+		set_process_mode(ProcessMode.PROCESS_MODE_DISABLED if players.is_empty() else ProcessMode.PROCESS_MODE_INHERIT)
