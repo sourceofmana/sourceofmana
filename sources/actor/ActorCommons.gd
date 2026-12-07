@@ -342,18 +342,16 @@ const selectionRadius : int					= 24
 const targetRadius : int					= 12
 const emoteDelay : float					= 4.0
 const morphDelay : float					= 1.2
-const speechDelay : float					= 6.0
-const speechDecreaseDelay : float			= 1.5
-const speechIncreaseThreshold : int			= 15
-const speechMaxWidth : int					= 256
-const speechExtraWidth : int				= 20
+const TargetMaxDistance : int				= 256 # 8 Tile length
+const TargetWalkToDistance : int			= 192 # 6 Tile length
+static var TargetMaxSquaredDistance : float	= TargetMaxDistance * TargetMaxDistance
+
+# Speech
+const speechPanelFadeDuration : float		= 0.2
 const speechGroupXThreshold : int			= 150
 const speechGroupYThreshold : int			= 60
 const speechStackGap : int					= 4
 const speechGroupTweenDuration : float		= 0.15
-const TargetMaxDistance : int				= 256 # 8 Tile length
-const TargetWalkToDistance : int			= 192 # 6 Tile length
-static var TargetMaxSquaredDistance : float	= TargetMaxDistance * TargetMaxDistance
 
 # Distance
 static func IsSameActor(actor : Actor, target : Actor) -> bool:

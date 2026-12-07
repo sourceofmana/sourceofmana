@@ -3,6 +3,7 @@ class_name EntityInteractive
 
 #
 @onready var visibleNode : Node2D			= $TopOffset
+@onready var speechPanel : PanelContainer	= $TopOffset/TopBox/Panel
 @onready var speechContainer : BoxContainer	= $TopOffset/TopBox/Panel/SpeechContainer
 @onready var emoteFx : GPUParticles2D		= $TopOffset/Emote
 @onready var healthBar : TextureProgressBar	= $UnderBox/HealthBar
@@ -21,10 +22,12 @@ var buffFxs : Dictionary[CellCommons.Modifier, Node2D]	= {}
 
 var speechYExtraOffset : float				= 0.0
 var speechOffsetTween : Tween				= null
+var speechPanelTween : Tween				= null
 
 #
 func _ready():
 	set_process(false)
+	speechPanel.self_modulate.a = 0.0
 
 func _process(_delta : float):
 	Entities.ScheduleSpeechRearrange()
@@ -228,14 +231,30 @@ func DisplayAlteration(target : Entity, emitter : Entity, value : int, alteratio
 func DisplaySpeech(speech : String):
 	assert(speechContainer != null, "No speech container found, could not display speech bubble")
 	if speechContainer:
-		var speechLabel : RichTextLabel = ActorCommons.SpeechLabel.instantiate()
+		var speechLabel : SpeechBubble = ActorCommons.SpeechLabel.instantiate()
 		speechLabel.set_text("[center]%s[/center]" % [speech])
-		speechLabel.set_visible_ratio(0)
+		speechLabel.text_erased.connect(OnSpeechLabelErased)
 		speechContainer.add_child(speechLabel)
+		TweenSpeechPanel(1.0)
 		if not self in Entities.speechEntities:
 			Entities.speechEntities.append(self)
 			set_process(true)
-		Callback.SelfDestructTimer(speechLabel, ActorCommons.speechDelay, OnSpeechLabelRemoved, [speechLabel])
+		Callback.SelfDestructTimer(speechLabel, speechLabel.lifetime, OnSpeechLabelRemoved, [speechLabel])
+
+func OnSpeechLabelErased():
+	for speechLabel in speechContainer.get_children():
+		if not speechLabel.isErased:
+			return
+	TweenSpeechPanel(0.0)
+
+func TweenSpeechPanel(alpha : float):
+	if speechPanelTween:
+		speechPanelTween.kill()
+	speechPanelTween = create_tween()
+	speechPanelTween.tween_property(speechPanel, "self_modulate:a", alpha, ActorCommons.speechPanelFadeDuration)
+
+func GetSpeechHeight() -> float:
+	return speechPanel.size.y if speechContainer.size.y > 0 else 32.0
 
 func OnSpeechLabelRemoved(speechLabel : RichTextLabel):
 	Util.RemoveNode(speechLabel, speechContainer)

@@ -26,9 +26,7 @@ static func RearrangeSpeech():
 			var neighbourInteractive = speechEntities[neighbourIdx]
 			if abs(currentInteractive.entity.position.x - neighbourInteractive.entity.position.x) <= ActorCommons.speechGroupXThreshold and \
 			abs(currentInteractive.entity.position.y - neighbourInteractive.entity.position.y) <= ActorCommons.speechGroupYThreshold:
-				var speechContainer : BoxContainer = neighbourInteractive.speechContainer
-				var containerHeight : float = speechContainer.size.y if speechContainer != null and speechContainer.size.y > 0 else 32.0
-				stackHeight = max(stackHeight, neighbourInteractive.speechYExtraOffset + containerHeight + ActorCommons.speechStackGap)
+				stackHeight = max(stackHeight, neighbourInteractive.speechYExtraOffset + neighbourInteractive.GetSpeechHeight() + ActorCommons.speechStackGap)
 		currentInteractive.TweenSpeechOffset(stackHeight)
 
 # Entities access

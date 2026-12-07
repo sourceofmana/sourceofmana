@@ -27,5 +27,5 @@ theme_override_constants/outline_size = 2
 bbcode_enabled = true
 fit_content = true
 scroll_active = false
-visible_characters = 255
+visible_characters_behavior = 1
 script = ExtResource("3_oywku")
