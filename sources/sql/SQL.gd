@@ -179,12 +179,17 @@ func UpdateCharacter(player : PlayerAgent) -> bool:
 		return false
 
 	var map : WorldMap = WorldAgent.GetMapFromAgent(player)
+	var mapPosition : Vector2 = player.position
+	if player.rejoinDestination:
+		map = Launcher.World.GetMap(player.rejoinDestination.mapID)
+		mapPosition = player.rejoinDestination.pos
+
 	var newTimestamp : int = SQLCommons.Timestamp()
 	var data : Dictionary = {}
 
 	if map != null and not map.HasFlags(WorldMap.Flags.NO_REJOIN) and ActorCommons.IsAlive(player):
-		data["pos_x"] = player.position.x
-		data["pos_y"] = player.position.y
+		data["pos_x"] = mapPosition.x
+		data["pos_y"] = mapPosition.y
 		data["pos_map"] = map.id
 	else:
 		data["pos_x"] = player.respawnDestination.pos.x

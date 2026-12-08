@@ -11,6 +11,7 @@ var exploreOrigin : Destination			= null
 var ownScript : NpcScript				= null
 var tradeSession : WorldTrade.Session	= null
 var isWarping : bool					= false
+var rejoinDestination : Destination		= null
 
 # Regen
 var regenTimer : Timer					= Timer.new()

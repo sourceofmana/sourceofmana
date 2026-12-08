@@ -208,6 +208,9 @@ func DisconnectCharacter(peerID : int):
 			var ip : String = Peers.GetPeerIP(peerID)
 			Util.PrintLog("Server", "Player disconnected: %s (%d) via %s from %s" % [playerName, peerID, Peers.GetTransportName(peer.transport), ip if not ip.is_empty() else "unavailable"])
 
+			var map : WorldMap = WorldAgent.GetMapFromAgent(player)
+			player.rejoinDestination = Destination.new(map.id if map else DB.UnknownHash, player.position)
+			player.ClearScript()
 			Launcher.SQL.RefreshCharacter(player)
 			player.stat.buffs.Store(peer.characterID)
 			WorldAgent.RemoveAgent(player)

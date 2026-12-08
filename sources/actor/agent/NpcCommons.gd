@@ -159,7 +159,7 @@ static func WarpInstance(caller : BaseAgent, mapID : int, position : Vector2, di
 		var map : WorldMap = Launcher.World.GetMap(mapID)
 		if map:
 			var instanceID : int = caller.get_rid().get_id()
-			if not map.instances.has(instanceID):
+			if not caller.rejoinDestination and not map.instances.has(instanceID):
 				map.CreateInstance(instanceID)
 			Launcher.World.Warp(caller, map, position, direction, instanceID)
 

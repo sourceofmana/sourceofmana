@@ -83,6 +83,9 @@ func Warp(agent : BaseAgent, newMap : WorldMap, newPos : Vector2i, direction : A
 	assert(newMap != null and agent != null, "Warp could not proceed, agent or new map missing")
 	if agent and newMap:
 		if agent is PlayerAgent:
+			if agent.rejoinDestination:
+				agent.rejoinDestination = Destination.new(newMap.id, newPos, instanceID)
+				return
 			var currentMap : WorldMap = WorldAgent.GetMapFromAgent(agent)
 			if currentMap and currentMap.HasFlags(WorldMap.Flags.ONLY_SPIRIT) and not newMap.HasFlags(WorldMap.Flags.ONLY_SPIRIT):
 				agent.Morph(false, agent.stat.shape)
