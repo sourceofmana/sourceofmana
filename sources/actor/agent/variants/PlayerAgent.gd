@@ -230,12 +230,22 @@ func _ready():
 	stat.entity_stats_updated.connect(RequestStatsUpdate)
 	stat.vital_stats_updated.connect(RequestStatsUpdate)
 
+func _physics_process(delta : float):
+	if leader:
+		PlayerFollow.Update(self, delta)
+	super._physics_process(delta)
+
 func _exit_tree():
+	PlayerFollow.Stop(self)
 	ClearScript()
 	WorldTrade.Cancel(self, "Trade cancelled, %s left." % nick)
 	super._exit_tree()
 
 #
+func SetRelativeMode(enable : bool, givenDirection : Vector2):
+	PlayerFollow.Stop(self)
+	super.SetRelativeMode(enable, givenDirection)
+
 func Respawn():
 	if Revive():
 		WarpTo(respawnDestination)

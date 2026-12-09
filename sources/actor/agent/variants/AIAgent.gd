@@ -11,7 +11,6 @@ var lastRegenTick : int					= Time.get_ticks_msec()
 
 var attackers : Array[Dictionary]		= []
 var followers : Dictionary[int, Array]	= {}
-var leader : BaseAgent					= null
 
 var hasNodeGoal : bool					= false
 var nodeGoal : Node2D					= null
@@ -26,8 +25,6 @@ var placeTimer : Timer					= null
 var isTraveling : bool					= false
 var isFollowing : bool					= false
 
-var squadSlot : int						= 0
-var squadHeading : Vector2				= Vector2.ZERO
 var squadJitter : Vector2				= Vector2.ZERO
 var squadJitterTarget : Vector2			= Vector2.ZERO
 var squadJitterExpiry : int				= 0

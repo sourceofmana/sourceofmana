@@ -121,6 +121,7 @@ func DisplayPlayerMenu(nick : String):
 	playerMenu.add_item("Whisper", UICommons.PlayerMenu.WHISPER)
 	if not tradePanel.IsTrading():
 		playerMenu.add_item("Trade", UICommons.PlayerMenu.TRADE)
+	playerMenu.add_item("Follow", UICommons.PlayerMenu.FOLLOW)
 	playerMenu.position = Vector2i(get_viewport().get_mouse_position())
 	playerMenu.popup()
 
@@ -128,6 +129,7 @@ func OnPlayerMenuPressed(id : int):
 	match id:
 		UICommons.PlayerMenu.WHISPER: Network.TriggerCommand("query \"%s\"" % playerMenuTarget)
 		UICommons.PlayerMenu.TRADE: Network.TriggerCommand("trade \"%s\"" % playerMenuTarget)
+		UICommons.PlayerMenu.FOLLOW: Network.TriggerCommand("follow \"%s\"" % playerMenuTarget)
 
 func IsDialogueContextOpened() -> bool:
 	return dialoguePanel.is_visible()

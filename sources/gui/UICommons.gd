@@ -57,6 +57,7 @@ enum PlayerMenu
 {
 	WHISPER = 0,
 	TRADE,
+	FOLLOW,
 }
 
 static func ColorToHSVA(color : Color) -> Vector4:

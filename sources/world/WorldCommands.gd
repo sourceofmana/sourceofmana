@@ -46,6 +46,7 @@ func RegisterCommands():
 	CommandManager.Register("query", CommandQuery, ActorCommons.Permission.NONE, "query <player>" )
 	CommandManager.Register("q", CommandQuery, ActorCommons.Permission.NONE, "q <player>" )
 	CommandManager.Register("trade", CommandTrade, ActorCommons.Permission.NONE, "trade <player>" )
+	CommandManager.Register("follow", CommandFollow, ActorCommons.Permission.NONE, "follow <entity_name>" )
 	CommandManager.Register("deploy", CommandDeploy, ActorCommons.Permission.ADMIN, "deploy, installs the latest CI build and restarts the server" )
 	CommandManager.Register("timescale", CommandTimeScale, ActorCommons.Permission.ADMIN, "timescale <multiplier>" )
 
@@ -93,6 +94,7 @@ static func UnregisterCommands():
 	CommandManager.Unregister("query")
 	CommandManager.Unregister("q")
 	CommandManager.Unregister("trade")
+	CommandManager.Unregister("follow")
 	CommandManager.Unregister("deploy")
 	CommandManager.Unregister("timescale")
 
@@ -718,7 +720,44 @@ func CommandTrade(caller : PlayerAgent, targetName : String) -> bool:
 	WorldTrade.Request(caller, target)
 	return true
 
+func CommandFollow(caller : PlayerAgent, targetName : String = "") -> bool:
+	if not caller:
+		return false
+
+	if caller.ownScript or caller.tradeSession:
+		Network.CommandFeedback("You can't follow anyone right now", caller.peerID)
+		return true
+
+	if targetName.is_empty():
+		if caller.leader:
+			Network.CommandFeedback("You stop following %s" % caller.leader.nick, caller.peerID)
+			PlayerFollow.Stop(caller)
+		else:
+			Network.CommandFeedback("You are not following anyone", caller.peerID)
+		return true
+
+	var target : BaseAgent = GetNearestVisibleAgent(caller, targetName)
+	if not target:
+		Network.CommandFeedback("'%s' is not nearby" % targetName, caller.peerID)
+	elif PlayerFollow.Start(caller, target):
+		Network.CommandFeedback("You follow %s" % target.nick, caller.peerID)
+	else:
+		Network.CommandFeedback("You can't follow %s" % target.nick, caller.peerID)
+	return true
+
 # Helpers
+static func GetNearestVisibleAgent(caller : PlayerAgent, nickname : String) -> BaseAgent:
+	var nearest : BaseAgent = null
+	var nearestDistanceSquared : float = INF
+	for agentRID : int in caller.visibleAgents:
+		var agent : BaseAgent = WorldAgent.GetAgent(agentRID)
+		if agent and agent.nick == nickname:
+			var distanceSquared : float = caller.position.distance_squared_to(agent.position)
+			if distanceSquared < nearestDistanceSquared:
+				nearest = agent
+				nearestDistanceSquared = distanceSquared
+	return nearest
+
 static func GetAccountID(nickname : String) -> int:
 	var target : PlayerAgent = Launcher.World.GetGlobalPlayer(nickname)
 	if target:

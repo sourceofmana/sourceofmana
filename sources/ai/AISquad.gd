@@ -130,7 +130,7 @@ static func ToFollowLeader(agent : AIAgent):
 
 	AI.SetState(agent, AICommons.State.WALK, true)
 	agent.squadHeading = GetLeaderHeading(leader)
-	agent.SetNodeGoal(leader, GetSlot(agent, leader))
+	agent.SetNodeGoal(leader, GetFormationPosition(agent, leader, agent.squadJitter))
 	agent.isFollowing = agent.hasCurrentGoal
 	SetAvoidance(agent, agent.isFollowing)
 	Callback.OneShotCallback(agent.agent.navigation_finished, AI.SetState, [agent, AICommons.State.IDLE])
@@ -141,7 +141,7 @@ static func ToWanderAroundSlot(agent : AIAgent, inst : WorldInstance, wanderSpee
 	if agent.squadHeading.is_zero_approx():
 		agent.squadHeading = GetLeaderHeading(leader)
 
-	var slotArea : Rect2i = Rect2i(Vector2i(GetSlot(agent, leader)) - WanderOffsetVector, WanderOffsetVector * 2)
+	var slotArea : Rect2i = Rect2i(Vector2i(GetFormationPosition(agent, leader, agent.squadJitter)) - WanderOffsetVector, WanderOffsetVector * 2)
 	agent.SetNodeGoal(leader, WorldNavigation.GetRandomPositionRect(inst, slotArea, false))
 	agent.currentWalkSpeed = Vector2(wanderSpeed, wanderSpeed)
 
@@ -155,21 +155,32 @@ static func SetAvoidance(agent : AIAgent, enabled : bool):
 		if agent.agent.avoidance_enabled != enabled:
 			agent.agent.set_avoidance_enabled(enabled)
 
-static func GetSlotIndex(agent : AIAgent, leader : AIAgent) -> int:
+static func GetSlotIndex(agent : BaseAgent, leader : BaseAgent) -> int:
 	var index : int = 0
-	for groupID in leader.followers:
-		for follower in leader.followers[groupID]:
-			if follower == agent:
+	var aiLeader : AIAgent = leader as AIAgent
+	if aiLeader:
+		for groupID in aiLeader.followers:
+			for follower in aiLeader.followers[groupID]:
+				if follower == agent:
+					return index
+
+				if IsMember(follower):
+					index += 1
+
+	var inst : WorldInstance = WorldAgent.GetInstanceFromAgent(leader)
+	if inst:
+		for player in inst.players:
+			if player == agent:
 				return index
 
-			if IsMember(follower):
+			if player and player.leader == leader:
 				index += 1
 
 	return index
 
-static func GetLeaderHeading(leader : AIAgent) -> Vector2:
+static func GetLeaderHeading(leader : BaseAgent) -> Vector2:
 	var heading : Vector2 = leader.velocity
-	if leader.agent and heading.is_zero_approx() and AICommons.IsAgentMoving(leader):
+	if leader.agent and heading.is_zero_approx() and leader.hasCurrentGoal:
 		heading = leader.agent.target_position - leader.position
 
 	if heading.is_zero_approx():
@@ -184,10 +195,10 @@ static func UpdateJitter(agent : AIAgent, delta : float):
 		agent.squadJitterExpiry = currentTick + int(randf_range(MinJitterDelay, MaxJitterDelay) * 1000)
 	agent.squadJitter = agent.squadJitter.move_toward(agent.squadJitterTarget, JitterSpeed * delta)
 
-static func GetSlot(agent : AIAgent, leader : AIAgent) -> Vector2:
+static func GetFormationPosition(agent : BaseAgent, leader : BaseAgent, jitter : Vector2 = Vector2.ZERO) -> Vector2:
 	var side : float = SideSpacing * (0.5 if agent.squadSlot % 2 == 0 else -0.5)
 	var back : float = RowSpacing * (int(agent.squadSlot / 2.0) + 1)
-	var offset : Vector2 = Vector2(side, back) + agent.squadJitter
+	var offset : Vector2 = Vector2(side, back) + jitter
 	return leader.position - agent.squadHeading * offset.y + agent.squadHeading.orthogonal() * offset.x
 
 static func UpdateFollow(agent : AIAgent, delta : float):
@@ -199,22 +210,27 @@ static func UpdateFollow(agent : AIAgent, delta : float):
 	UpdateHeading(agent, leader, delta)
 	UpdateJitter(agent, delta)
 
-	var lookAhead : Vector2 = GetLookAhead(leader)
-	var target : Vector2 = GetSlot(agent, leader) + lookAhead
-	if target.distance_squared_to(agent.agent.target_position) > RetargetDistanceSquared:
-		agent.agent.set_target_position(target)
+	var target : Vector2 = GetFollowTarget(agent, leader, agent.squadJitter)
+	Retarget(agent, target)
+	UpdateFollowSpeed(agent, leader, target)
 
-	UpdateFollowSpeed(agent, leader, agent.position.distance_to(target) - lookAhead.length())
-
-static func UpdateHeading(agent : AIAgent, leader : AIAgent, delta : float):
+static func UpdateHeading(agent : BaseAgent, leader : BaseAgent, delta : float):
 	var leaderSpeed : float = leader.velocity.length()
 	if leaderSpeed > 0.0:
 		agent.squadHeading = agent.squadHeading.slerp(leader.velocity / leaderSpeed, minf(delta * HeadingSmoothing, 1.0))
 
-static func GetLookAhead(leader : AIAgent) -> Vector2:
+static func GetLookAhead(leader : BaseAgent) -> Vector2:
 	return leader.velocity.normalized() * LookAheadDistance
 
-static func UpdateFollowSpeed(agent : AIAgent, leader : AIAgent, slotGap : float):
+static func GetFollowTarget(agent : BaseAgent, leader : BaseAgent, jitter : Vector2 = Vector2.ZERO) -> Vector2:
+	return GetFormationPosition(agent, leader, jitter) + GetLookAhead(leader)
+
+static func Retarget(agent : BaseAgent, target : Vector2):
+	if target.distance_squared_to(agent.agent.target_position) > RetargetDistanceSquared:
+		agent.agent.set_target_position(target)
+
+static func UpdateFollowSpeed(agent : BaseAgent, leader : BaseAgent, target : Vector2):
+	var slotGap : float = agent.position.distance_to(target) - GetLookAhead(leader).length()
 	var leaderSpeed : float = leader.velocity.length()
 	var minSpeed : float = minf(MinFollowSpeed, leaderSpeed * MinFollowSpeedRatio) if leaderSpeed > 0.0 else MinFollowSpeed
 	var speed : float = clampf(leaderSpeed + slotGap * CatchUpGain, minSpeed, agent.stat.current.walkSpeed)

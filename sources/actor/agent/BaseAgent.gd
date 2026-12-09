@@ -34,6 +34,10 @@ var staminaRegenBlockedUntil : int		= 0
 var lastCombatTick : int				= -ActorCommons.StaminaCombatDurationMs
 var staggeredUntil : int				= 0
 
+var leader : BaseAgent					= null
+var squadSlot : int						= 0
+var squadHeading : Vector2				= Vector2.ZERO
+
 #
 func SwitchInputMode(clearCurrentInput : bool):
 	hasCurrentGoal = false
