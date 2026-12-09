@@ -45,8 +45,8 @@ extends ServiceBase
 
 # Shaders
 @onready var shaders : CanvasLayer				= $Shaders
-@onready var CRTShader : TextureRect			= $Shaders/CRT
-@onready var HQ4xShader : TextureRect			= $Shaders/HQ4x
+@onready var CRTShader : ColorRect				= $Shaders/CRT
+@onready var HQ4xShader : ColorRect				= $Shaders/HQ4x
 
 # Highlight
 var highlight : UIHighlight						= UIHighlight.new()

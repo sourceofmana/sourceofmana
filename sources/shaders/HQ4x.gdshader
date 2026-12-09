@@ -56,8 +56,8 @@ void fragment(){
 
 		vec3 s1 = texture(SCREEN_TEXTURE, t1.zw).xyz;
 		vec3 s2 = texture(SCREEN_TEXTURE, t2.zw).xyz;
-		vec3 s3 = texture(TEXTURE, t3.zw).xyz;
-		vec3 s4 = texture(TEXTURE, t4.zw).xyz;
+		vec3 s3 = texture(SCREEN_TEXTURE, t3.zw).xyz;
+		vec3 s4 = texture(SCREEN_TEXTURE, t4.zw).xyz;
 		
 		float ko1 = dot(abs(o1-c),dt);
 		float ko2 = dot(abs(o2-c),dt);
