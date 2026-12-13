@@ -8,7 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://da8nt01w5gjsp" path="res://presets/gui/TitleBar.tscn" id="tb_scene"]
 
 [sub_resource type="Gradient" id="Gradient_dark"]
-colors = PackedColorArray(0.176471, 0.188235, 0.2, 1, 0.176471, 0.188235, 0.2, 1)
+colors = PackedColorArray(0.152941, 0.188235, 0.247059, 1, 0.152941, 0.188235, 0.247059, 1)
 
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_dark"]
 gradient = SubResource("Gradient_dark")

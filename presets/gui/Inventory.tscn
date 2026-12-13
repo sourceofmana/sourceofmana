@@ -16,7 +16,7 @@
 [ext_resource type="PackedScene" uid="uid://da8nt01w5gjsp" path="res://presets/gui/TitleBar.tscn" id="tb_scene"]
 
 [sub_resource type="Gradient" id="Gradient_dark"]
-colors = PackedColorArray(0.176471, 0.188235, 0.2, 1, 0.176471, 0.188235, 0.2, 1)
+colors = PackedColorArray(0.152941, 0.188235, 0.247059, 1, 0.152941, 0.188235, 0.247059, 1)
 
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_dark"]
 gradient = SubResource("Gradient_dark")
@@ -108,8 +108,8 @@ horizontal_scroll_mode = 3
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-theme_override_constants/h_separation = 4
-theme_override_constants/v_separation = 4
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
 columns = 4
 script = ExtResource("5_p6o47")
 
@@ -219,6 +219,8 @@ text = "Equipment"
 [node name="EquipmentGrid" type="GridContainer" parent="Layout/Margin/HBoxContainer/InfoScroll/InfoBox" unique_id=395032573]
 layout_mode = 2
 size_flags_horizontal = 4
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
 columns = 3
 
 [node name="Empty" type="Control" parent="Layout/Margin/HBoxContainer/InfoScroll/InfoBox/EquipmentGrid" unique_id=1780666226]

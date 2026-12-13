@@ -8,7 +8,7 @@ const DarkTextColor : Color							= Color("C19747")
 const WarnTextColor : Color							= Color("F0846A")
 const ModifierPositiveColor : Color					= Color("66DD66")
 const ModifierNegativeColor : Color					= Color("DD6666")
-const CellTileColorDefault : Color					= Color("534E4A")
+const CellTileColorDefault : Color					= Color("27303F")
 const CellTileColorEquipped : Color					= Color("C19747")
 const CellTileColorHovered : Color					= Color("996805")
 

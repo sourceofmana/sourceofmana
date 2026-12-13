@@ -18,7 +18,7 @@ custom_minimum_size = Vector2(34, 34)
 offset_right = 32.0
 offset_bottom = 32.0
 theme = ExtResource("1_nr8t2")
-color = Color(0.32549, 0.305882, 0.290196, 1)
+color = Color(0.152941, 0.188235, 0.247059, 0.701961)
 script = ExtResource("1_ec554")
 
 [node name="Icon" type="TextureRect" parent="." unique_id=2008480799]

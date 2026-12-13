@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bc5s7jsv07hrm"
-path="res://.godot/imported/button_disabled.png-7fb6ab0bd830c462186a5992ba201bdc.ctex"
+uid="uid://dgux8jq7m6b2o"
+path="res://.godot/imported/separator_horizontal.png-06ab320b3b41b989e237cb5d34312f7e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://data/graphics/gui/button/button_disabled.png"
-dest_files=["res://.godot/imported/button_disabled.png-7fb6ab0bd830c462186a5992ba201bdc.ctex"]
+source_file="res://data/graphics/gui/separator/separator_horizontal.png"
+dest_files=["res://.godot/imported/separator_horizontal.png-06ab320b3b41b989e237cb5d34312f7e.ctex"]
 
 [params]
 
